@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { School, Users, HeartHandshake, BadgeCheck, ArrowRight, CheckCircle2, ShieldCheck, Clock3, Gift, Loader2 } from "lucide-react";
+import { School, Users, HeartHandshake, BadgeCheck, ArrowRight, CheckCircle2, ShieldCheck, Clock3, Gift, Loader2, FileCheck2 } from "lucide-react";
 import { cn } from "../utils/cn";
 import { supabase } from "../lib/supabase";
 
@@ -24,6 +24,41 @@ export default function Schools() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [k]: e.target.value });
     setErrors({ ...errors, [k]: "" });
+  };
+
+  const downloadConsentTemplate = () => {
+    const content = `MODELO DE CONSENTIMIENTO INFORMADO PARA FAMILIAS Y TUTORES LEGALES
+Proyecto Académico de Investigación: MotriTech (TFG · 4º CC. Actividad Física y del Deporte)
+----------------------------------------------------------------------------------------
+
+1. OBJETO DEL ESTUDIO
+El presente estudio universitario analiza el impacto de las pausas activas gamificadas y los retos motores interactivos en el desarrollo de las habilidades motrices básicas (test TGMD-3) en etapa escolar (6–12 años).
+
+2. PROTECCIÓN DE DATOS Y PRIVACIDAD POR DISEÑO (RGPD · Art. 8)
+- El análisis postural mediante cámara web se realiza exclusivamente de forma local en el navegador del dispositivo. En ningún caso se graba, almacena ni transmite vídeo o imagen del menor.
+- Únicamente se registran métricas numéricas (repeticiones, tiempo de equilibrio y puntuación motriz) vinculadas a un código de aula gestionado por el docente responsable.
+- La participación es voluntaria, gratuita y revocable en cualquier momento sin perjuicio académico.
+
+3. AUTORIZACIÓN DEL PADRE, MADRE O TUTOR/A LEGAL
+D./Dña. ___________________________________________________, con DNI/NIE __________________,
+en calidad de padre/madre/tutor legal del alumno/a _________________________________________,
+matriculado/a en el centro educativo _______________________________________ (Curso/Aula: __________),
+
+[  ] AUTORIZO la participación de mi hijo/a en las sesiones de evaluación y actividad motriz del proyecto MotriTech.
+[  ] NO AUTORIZO la participación.
+
+Fecha: ____ de ________________ de 2026
+
+
+Firma del padre, madre o tutor/a legal:
+`;
+    const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Consentimiento_Parental_MotriTech_RGPD.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -60,7 +95,6 @@ export default function Schools() {
     <section id="colegios" className="relative py-20 md:py-28" aria-label="Área para colegios">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          {/* left */}
           <div>
             <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.22em] text-emerald-glow">
               <span className="h-px w-10 bg-emerald-glow" /> 03 — Participa
@@ -93,17 +127,25 @@ export default function Schools() {
               <p className="mt-2.5 text-[15px] leading-relaxed text-white/90">
                 “El objetivo no es prohibir las pantallas, sino convertir la tecnología en una aliada para evaluar y estimular la motricidad real del alumnado.”
               </p>
-              <div className="mt-4 flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-lime-pop text-[13px] font-extrabold text-ink">MT</span>
-                <span>
-                  <span className="block text-[13.5px] font-bold">Equipo investigador · 4º CCAFD</span>
-                  <span className="block text-[12px] text-white/60">Proyecto académico sin ánimo de lucro · 2026</span>
-                </span>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-lime-pop text-[13px] font-extrabold text-ink">MT</span>
+                  <span>
+                    <span className="block text-[13.5px] font-bold">Equipo investigador · 4º CCAFD</span>
+                    <span className="block text-[12px] text-white/60">Proyecto académico sin ánimo de lucro · 2026</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={downloadConsentTemplate}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[12px] font-bold text-lime-pop transition hover:bg-white/20"
+                >
+                  <FileCheck2 className="h-4 w-4" /> Modelo consentimiento RGPD
+                </button>
               </div>
             </div>
           </div>
 
-          {/* right: form */}
           <div className="relative">
             <div className="overflow-hidden rounded-[28px] border border-ink/10 bg-white shadow-soft">
               <div className="flex items-center justify-between bg-cream/60 px-7 pt-6">
@@ -193,4 +235,54 @@ export default function Schools() {
 
                     <div>
                       <label htmlFor="f-msg" className="mb-1.5 block text-[13px] font-bold">Cuéntanos tu interés <span className="font-medium text-muted-ink">(opcional)</span></label>
-                      <textarea id="f-msg" rows={3} value={form.mensaje} onChange={set
+                      <textarea id="f-msg" rows={3} value={form.mensaje} onChange={set("mensaje")} placeholder="Ej. Queremos reducir el sedentarismo en recreos y medir el progreso motor…"
+                        className="w-full resize-none rounded-xl border border-stone-line bg-paper px-4 py-3 text-[14px] outline-none transition placeholder:text-ink/30 focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                    </div>
+
+                    <div className="space-y-3 rounded-2xl bg-cream/60 p-4">
+                      <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug">
+                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
+                        <span>
+                          He leído y acepto el tratamiento de mis datos para gestionar mi participación en el estudio. <strong>*</strong>
+                          <span className="block text-muted-ink">Datos de contacto del adulto solicitante. Nunca pedimos datos directos de menores en este formulario.</span>
+                        </span>
+                      </label>
+                      <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug">
+                        <input type="checkbox" checked={info} onChange={(e) => setInfo(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
+                        <span>Quiero recibir avances del estudio y recursos de motricidad. <span className="text-muted-ink">(opcional, baja en 1 clic)</span></span>
+                      </label>
+                      {errors.consent && <p className="text-[12px] font-semibold text-red-600">{errors.consent}</p>}
+                    </div>
+
+                    {submitError && (
+                      <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-[12.5px] font-medium text-red-700">
+                        {submitError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={status === "sending"}
+                      className="group flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-[15px] font-bold text-white transition hover:bg-moss disabled:opacity-70"
+                    >
+                      {status === "sending" ? (<><Loader2 className="h-5 w-5 animate-spin" /> Guardando solicitud…</>) : (<>Solicitar participación <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" /></>)}
+                    </button>
+
+                    <p className="flex items-start gap-2 text-[12px] leading-relaxed text-muted-ink">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-glow" />
+                      Protegemos a los menores por diseño: consentimiento parental verificable, datos de menores anonimizados y agregados, y derecho de supresión en cualquier momento.
+                    </p>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <p className="mt-4 flex items-center justify-center gap-2 text-[12.5px] text-muted-ink">
+              <HeartHandshake className="h-4 w-4" /> ¿Dudas? Envíanos tus datos y te remitimos el dossier del TFG sin compromiso.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
