@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PoseLandmarker, FilesetResolver, DrawingUtils } from "@mediapipe/tasks-vision";
-import { Camera, StopCircle, CheckCircle2, RotateCcw, Sparkles, AlertTriangle, Loader2, Award, Activity } from "lucide-react";
+import { Camera, StopCircle, CheckCircle2, RotateCcw, AlertTriangle, Loader2, Award, Activity, Eye, Sun, Maximize2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 export interface ChallengeDef {
@@ -13,6 +13,7 @@ export interface ChallengeDef {
   duracionSeg: number;
   instrucciones: string;
   objetivoTexto: string;
+  criterioBiomecanico: string;
 }
 
 export const CHALLENGES: ChallengeDef[] = [
@@ -26,6 +27,7 @@ export const CHALLENGES: ChallengeDef[] = [
     duracionSeg: 30,
     instrucciones: "Colócate de cuerpo entero frente a la cámara (a unos 2 metros). Flexiona las rodillas bajando la cadera como si te sentaras en una silla y vuelve a subir.",
     objetivoTexto: "Meta: ≥ 10 sentadillas con flexión profunda (< 115°)",
+    criterioBiomecanico: "Ángulo articular cadera–rodilla–tobillo < 115° en descenso y extensión > 155°.",
   },
   {
     id: "salto",
@@ -37,6 +39,7 @@ export const CHALLENGES: ChallengeDef[] = [
     duracionSeg: 25,
     instrucciones: "Sitúate de frente a la cámara donde se vean tus caderas y hombros. Flexiona ligeramente y salta hacia arriba impulsándote con ambos brazos.",
     objetivoTexto: "Meta: ≥ 6 saltos verticales con elevación clara",
+    criterioBiomecanico: "Desplazamiento vertical simultáneo de ambas crestas ilíacas > 6,5% respecto a postura basal.",
   },
   {
     id: "equilibrio",
@@ -48,6 +51,7 @@ export const CHALLENGES: ChallengeDef[] = [
     duracionSeg: 30,
     instrucciones: "Ponte de cuerpo entero frente a la cámara. Levanta un pie del suelo flexionando la rodilla y mantén el tronco recto el máximo tiempo posible.",
     objetivoTexto: "Meta: mantener el equilibrio ≥ 15 segundos",
+    criterioBiomecanico: "Diferencia vertical sostenida entre maléolos (tobillos) > 5,5% sin pérdida de eje.",
   },
 ];
 
@@ -61,12 +65,16 @@ function calcAngle(a: { x: number; y: number }, b: { x: number; y: number }, c: 
 export default function MotionLab({
   userId,
   challenge,
+  isDemo = false,
+  onRegisterPrompt,
   onSaved,
   onBack,
 }: {
-  userId: string;
+  userId?: string | null;
   challenge: ChallengeDef;
-  onSaved: () => void;
+  isDemo?: boolean;
+  onRegisterPrompt?: () => void;
+  onSaved?: () => void;
   onBack: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -75,16 +83,17 @@ export default function MotionLab({
   const rafRef = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const effectiveDuration = isDemo ? 15 : challenge.duracionSeg;
+
   const [status, setStatus] = useState<"idle" | "loading_model" | "running" | "finished" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
-  const [timeLeft, setTimeLeft] = useState(challenge.duracionSeg);
+  const [timeLeft, setTimeLeft] = useState(effectiveDuration);
   const [count, setCount] = useState(0);
-  const [bestMetric, setBestMetric] = useState(0); // max angle or peak jump
+  const [bestMetric, setBestMetric] = useState(0);
   const [liveHint, setLiveHint] = useState("Pulsa Iniciar Cámara para comenzar");
   const [saving, setSaving] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
 
-  // Tracking refs inside animation loop
   const stateRef = useRef({
     stage: "up" as "up" | "down",
     reps: 0,
@@ -112,7 +121,6 @@ export default function MotionLab({
     };
   }, []);
 
-  // Countdown timer when running
   useEffect(() => {
     if (status !== "running") return;
     const interval = setInterval(() => {
@@ -133,7 +141,7 @@ export default function MotionLab({
     setSavedOk(false);
     setCount(0);
     setBestMetric(0);
-    setTimeLeft(challenge.duracionSeg);
+    setTimeLeft(effectiveDuration);
     stateRef.current = {
       stage: "up",
       reps: 0,
@@ -219,7 +227,6 @@ export default function MotionLab({
             radius: 4,
           });
 
-          // Key landmarks: 23=left hip, 24=right hip, 25=left knee, 26=right knee, 27=left ankle, 28=right ankle
           const lHip = lm[23], rHip = lm[24];
           const lKnee = lm[25], rKnee = lm[26];
           const lAnkle = lm[27], rAnkle = lm[28];
@@ -231,7 +238,7 @@ export default function MotionLab({
 
             if (avgAngle < stateRef.current.minKneeAngle && avgAngle > 40) {
               stateRef.current.minKneeAngle = avgAngle;
-              setBestMetric(Math.round(180 - avgAngle)); // flexión alcanzada en grados
+              setBestMetric(Math.round(180 - avgAngle));
             }
 
             if (avgAngle < 115) {
@@ -250,23 +257,22 @@ export default function MotionLab({
             if (stateRef.current.baselineHipY === null) {
               stateRef.current.baselineHipY = midHipY;
             } else if (stateRef.current.stage === "up" && Math.abs(midHipY - stateRef.current.baselineHipY) < 0.03) {
-              // Smoothly adapt standing baseline
               stateRef.current.baselineHipY = stateRef.current.baselineHipY * 0.92 + midHipY * 0.08;
             }
 
-            const lift = (stateRef.current.baselineHipY - midHipY) * 100; // % of screen height lifted
+            const lift = (stateRef.current.baselineHipY - midHipY) * 100;
             if (lift > stateRef.current.peakJumpPct && lift < 45) {
               stateRef.current.peakJumpPct = Math.round(lift * 10) / 10;
-              setBestMetric(Math.round(lift * 2.2)); // estimación cm relativa
+              setBestMetric(Math.round(lift * 2.2));
             }
 
             if (lift > 6.5 && stateRef.current.stage === "up") {
-              stateRef.current.stage = "down"; // airborne
+              stateRef.current.stage = "down";
               stateRef.current.reps += 1;
               setCount(stateRef.current.reps);
               setLiveHint(`¡Buen salto #${stateRef.current.reps}! Elevación +${lift.toFixed(1)}% 🚀`);
             } else if (lift < 2.5 && stateRef.current.stage === "down") {
-              stateRef.current.stage = "up"; // landed
+              stateRef.current.stage = "up";
               setLiveHint("Aterrizaje estable. ¡Prepárate para el siguiente salto!");
             }
           } else if (challenge.id === "equilibrio") {
@@ -275,7 +281,7 @@ export default function MotionLab({
               stateRef.current.balanceFrames += dt;
               const secs = Math.round(stateRef.current.balanceFrames * 10) / 10;
               setCount(Math.floor(secs));
-              setBestMetric(Math.min(100, Math.round((secs / challenge.duracionSeg) * 100)));
+              setBestMetric(Math.min(100, Math.round((secs / effectiveDuration) * 100)));
               setLiveHint(`¡Equilibrio activo! ${secs.toFixed(1)}s manteniendo el pie elevado 🦩`);
             } else {
               setLiveHint("Levanta un pie del suelo para que sume el cronómetro");
@@ -296,37 +302,39 @@ export default function MotionLab({
   };
 
   const computeScoreAndFeedback = () => {
+    const target = isDemo ? 0.5 : 1;
     if (challenge.id === "sentadillas") {
-      const score = Math.min(100, Math.round((count / 10) * 80 + (bestMetric > 65 ? 20 : 10)));
+      const score = Math.min(100, Math.round((count / (10 * target)) * 80 + (bestMetric > 65 ? 20 : 10)));
       const fb =
-        count >= 10
+        count >= Math.ceil(10 * target)
           ? `Excelente control motor: ${count} sentadillas válidas con flexión de ${bestMetric}°.`
-          : count >= 5
+          : count >= Math.ceil(5 * target)
           ? `Buen ritmo (${count} sentadillas). Intenta bajar un poco más la cadera en la próxima.`
-          : `Inicio completado (${count} reps). Asegúrate de que la cámara vea tus rodillas y tobillos.`;
+          : `Prueba completada (${count} reps). Asegúrate de que la cámara vea tus rodillas y tobillos.`;
       return { score, fb };
     }
     if (challenge.id === "salto") {
-      const score = Math.min(100, Math.round((count / 6) * 80 + Math.min(20, bestMetric)));
+      const score = Math.min(100, Math.round((count / (6 * target)) * 80 + Math.min(20, bestMetric)));
       const fb =
-        count >= 6
+        count >= Math.ceil(6 * target)
           ? `Gran potencia explosiva: ${count} saltos verticales con impulso destacado.`
-          : count >= 3
+          : count >= Math.ceil(3 * target)
           ? `Buen impulso (${count} saltos). Usa el balanceo de brazos para ganar altura.`
           : `Prueba registrada (${count} saltos). Flexiona rodillas antes de despegar.`;
       return { score, fb };
     }
-    const score = Math.min(100, Math.round((count / 15) * 100));
+    const score = Math.min(100, Math.round((count / (15 * target)) * 100));
     const fb =
-      count >= 15
+      count >= Math.ceil(15 * target)
         ? `Estabilidad sobresaliente: ${count} segundos en apoyo monopodal sin perder el eje.`
-        : count >= 7
+        : count >= Math.ceil(7 * target)
         ? `Buen control postural (${count}s). Fija la mirada en un punto para ganar estabilidad.`
         : `Equilibrio registrado (${count}s). Abre ligeramente los brazos para estabilizar.`;
     return { score, fb };
   };
 
   const saveResult = async () => {
+    if (!userId || isDemo) return;
     setSaving(true);
     const { score, fb } = computeScoreAndFeedback();
     const { error } = await supabase.from("resultados_mediapipe").insert({
@@ -340,7 +348,7 @@ export default function MotionLab({
     setSaving(false);
     if (!error) {
       setSavedOk(true);
-      onSaved();
+      onSaved?.();
     } else {
       setErrorMsg("Error al guardar en la base de datos: " + error.message);
     }
@@ -350,7 +358,7 @@ export default function MotionLab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           onClick={() => {
             stopCamera();
@@ -358,145 +366,6 @@ export default function MotionLab({
           }}
           className="rounded-full border border-stone-line px-3.5 py-1.5 text-[12.5px] font-bold hover:bg-cream"
         >
-          ← Cambiar reto
+          ← Volver
         </button>
-        <span className="rounded-full bg-mint px-3 py-1 text-[12px] font-bold text-moss">
-          {challenge.emoji} {challenge.titulo}
-        </span>
-      </div>
-
-      <div className="rounded-2xl border border-stone-line bg-paper p-4 text-[13px] leading-relaxed text-ink/80">
-        <p className="font-bold text-ink">Cómo realizarlo:</p>
-        <p className="mt-1">{challenge.instrucciones}</p>
-        <p className="mt-1.5 text-[12px] font-semibold text-emerald-glow">{challenge.objetivoTexto}</p>
-      </div>
-
-      {/* Camera Viewport */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink shadow-inner">
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          className="h-full w-full -scale-x-100 object-cover"
-        />
-        <canvas
-          ref={canvasRef}
-          className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover"
-        />
-
-        {status === "idle" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/85 p-6 text-center text-white">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-lime-pop text-2xl text-ink shadow-lg">
-              {challenge.emoji}
-            </span>
-            <p className="font-display mt-3 text-lg font-extrabold">{challenge.titulo}</p>
-            <p className="mt-1 max-w-xs text-[12.5px] text-white/70">
-              La imagen se analiza en tiempo real en tu dispositivo. Nunca se graba ni se sube ningún vídeo.
-            </p>
-            <button
-              onClick={startCamera}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-lime-pop px-6 py-3 text-[13.5px] font-extrabold text-ink transition hover:scale-105"
-            >
-              <Camera className="h-4 w-4" /> Activar cámara y empezar
-            </button>
-          </div>
-        )}
-
-        {status === "loading_model" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/90 p-6 text-center text-white">
-            <Loader2 className="h-9 w-9 animate-spin text-lime-pop" />
-            <p className="mt-3 text-[14px] font-bold">Cargando visión artificial MediaPipe…</p>
-            <p className="mt-1 text-[12px] text-white/60">Solo tarda unos segundos la primera vez</p>
-          </div>
-        )}
-
-        {status === "running" && (
-          <>
-            <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-              <div className="rounded-xl bg-ink/80 px-3 py-1.5 text-white backdrop-blur">
-                <span className="block text-[10px] uppercase tracking-wider text-white/60">{challenge.metricaLabel}</span>
-                <span className="font-display text-xl font-extrabold text-lime-pop">
-                  {count} <span className="text-xs font-semibold text-white">{challenge.unidad}</span>
-                </span>
-              </div>
-              <div className="rounded-xl bg-ink/80 px-3.5 py-1.5 text-right text-white backdrop-blur">
-                <span className="block text-[10px] uppercase tracking-wider text-white/60">Tiempo</span>
-                <span className="font-display text-xl font-extrabold">{timeLeft}s</span>
-              </div>
-            </div>
-            <div className="absolute bottom-3 left-3 right-3 rounded-xl bg-ink/85 px-3.5 py-2 text-center text-[12.5px] font-semibold text-white backdrop-blur">
-              {liveHint}
-            </div>
-          </>
-        )}
-
-        {status === "finished" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-ink/92 p-6 text-center text-white">
-            <Award className="h-11 w-11 text-lime-pop" />
-            <p className="font-display mt-2 text-xl font-extrabold">¡Reto completado!</p>
-            <div className="mt-3 grid grid-cols-3 gap-2 w-full max-w-sm">
-              <div className="rounded-xl bg-white/10 p-2.5">
-                <p className="font-display text-lg font-extrabold text-lime-pop">{count}</p>
-                <p className="text-[10.5px] text-white/70">{challenge.unidad}</p>
-              </div>
-              <div className="rounded-xl bg-white/10 p-2.5">
-                <p className="font-display text-lg font-extrabold text-lime-pop">{score}/100</p>
-                <p className="text-[10.5px] text-white/70">Puntuación</p>
-              </div>
-              <div className="rounded-xl bg-white/10 p-2.5">
-                <p className="font-display text-lg font-extrabold text-lime-pop">
-                  {challenge.id === "sentadillas" ? `${bestMetric}°` : challenge.id === "salto" ? `${bestMetric}cm` : `${bestMetric}%`}
-                </p>
-                <p className="text-[10.5px] text-white/70">
-                  {challenge.id === "sentadillas" ? "Flexión" : challenge.id === "salto" ? "Impulso" : "Estabilidad"}
-                </p>
-              </div>
-            </div>
-            <p className="mt-3 max-w-sm text-[12.5px] text-white/85">{fb}</p>
-          </div>
-        )}
-      </div>
-
-      {errorMsg && (
-        <div className="flex items-start gap-2 rounded-2xl bg-red-50 p-3.5 text-[12.5px] text-red-700 border border-red-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {status === "running" && (
-        <button
-          onClick={finishChallenge}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-[13.5px] font-bold text-white hover:bg-moss"
-        >
-          <StopCircle className="h-4 w-4 text-lime-pop" /> Terminar ahora y ver resultado
-        </button>
-      )}
-
-      {status === "finished" && (
-        <div className="flex flex-wrap gap-2">
-          {!savedOk ? (
-            <button
-              onClick={saveResult}
-              disabled={saving}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-glow py-3.5 text-[13.5px] font-bold text-white shadow-sm hover:bg-moss disabled:opacity-60"
-            >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
-              {saving ? "Guardando en Supabase…" : "Guardar resultado en mi historial"}
-            </button>
-          ) : (
-            <div className="flex-1 flex items-center justify-center gap-2 rounded-full bg-mint py-3 text-[13.5px] font-bold text-moss">
-              <CheckCircle2 className="h-4 w-4 text-emerald-glow" /> ¡Guardado correctamente!
-            </div>
-          )}
-          <button
-            onClick={startCamera}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-line px-5 py-3 text-[13px] font-bold hover:bg-cream"
-          >
-            <RotateCcw className="h-4 w-4" /> Repetir
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
+        <div className="flex items-
