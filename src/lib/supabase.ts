@@ -9,8 +9,11 @@ export type UserRole = "alumno" | "profesor";
 
 export interface Perfil {
   id: string;
+  email?: string;
   nombre: string;
   rol: UserRole;
+  colegio?: string | null;
+  codigo_clase?: string | null;
   created_at?: string;
 }
 
@@ -24,4 +27,15 @@ export interface ResultadoMediaPipe {
   feedback: string;
   created_at: string;
   perfiles?: { nombre: string; rol: string } | null;
+}
+
+export interface SolicitudColegio {
+  id: number;
+  created_at: string;
+  centro: string;
+  contacto: string;
+  email: string;
+  ciudad: string;
+  alumnos: string;
+  mensaje: string;
 }
