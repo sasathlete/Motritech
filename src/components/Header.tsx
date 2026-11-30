@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, Menu, X, ArrowUpRight, LayoutDashboard } from "lucide-react";
+import { Activity, Menu, X, ArrowUpRight, UserCircle2 } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const links = [
@@ -34,7 +34,6 @@ export default function Header({ onDashboard }: { onDashboard: () => void }) {
           scrolled ? "bg-paper/85 backdrop-blur-xl border-b border-stone-line/80 shadow-[0_8px_30px_-18px_rgba(12,18,16,0.25)]" : "bg-transparent border-b border-transparent"
         )}
       >
-        {/* top micro-bar */}
         <div className="hidden md:block bg-ink text-white/90">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-1.5 text-[12px] tracking-wide">
             <p className="flex items-center gap-2">
@@ -54,7 +53,7 @@ export default function Header({ onDashboard }: { onDashboard: () => void }) {
               <Activity className="h-5 w-5" strokeWidth={2.5} />
             </span>
             <span className="leading-none">
-              <span className="font-display block text-[19px] font-800 font-extrabold tracking-tight">Motri<span className="text-emerald-glow">Tech</span></span>
+              <span className="font-display block text-[19px] font-extrabold tracking-tight">Motri<span className="text-emerald-glow">Tech</span></span>
               <span className="block text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-ink">Move · Play · Grow</span>
             </span>
           </a>
@@ -79,8 +78,8 @@ export default function Header({ onDashboard }: { onDashboard: () => void }) {
                 onClick={onDashboard}
                 className="flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold text-moss hover:bg-mint transition-all"
               >
-                <LayoutDashboard className="h-3.5 w-3.5" />
-                Dashboard
+                <UserCircle2 className="h-4 w-4" />
+                Acceso
               </button>
             </li>
           </ul>
@@ -128,7 +127,7 @@ export default function Header({ onDashboard }: { onDashboard: () => void }) {
                 ))}
                 <li className="grid gap-2 pt-2">
                   <button onClick={() => { setOpen(false); onDashboard(); }} className="flex items-center justify-center gap-2 rounded-full border border-ink/15 px-5 py-3 text-sm font-semibold">
-                    <LayoutDashboard className="h-4 w-4" /> Acceso Dashboard
+                    <UserCircle2 className="h-4 w-4" /> Iniciar sesión / Registro
                   </button>
                   <a href="#colegios" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white">
                     Únete al estudio <ArrowUpRight className="h-4 w-4" />
