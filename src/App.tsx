@@ -97,7 +97,11 @@ export default function App() {
         <Marquee />
         <Research />
         <PhotoBand />
-        <Ecosystem onDownload={openDownload} onChat={() => setChatSignal((s) => s + 1)} />
+        <Ecosystem
+          onDownload={openDownload}
+          onDashboard={() => setDashboard(true)}
+          onChat={() => setChatSignal((s) => s + 1)}
+        />
         <Schools />
         <OpenData />
       </main>
@@ -107,7 +111,15 @@ export default function App() {
       <LegalModals tab={legal} onClose={() => setLegal(null)} />
       <CookieBanner onOpenLegal={() => setLegal("cookies")} />
       <DashboardModal open={dashboard} onClose={() => setDashboard(false)} />
-      <DownloadModal open={downloadOpen} tool={downloadTool} onClose={() => setDownloadOpen(false)} />
+      <DownloadModal
+        open={downloadOpen}
+        tool={downloadTool}
+        onClose={() => setDownloadOpen(false)}
+        onOpenDashboard={() => {
+          setDownloadOpen(false);
+          setDashboard(true);
+        }}
+      />
     </div>
   );
 }
