@@ -1,0 +1,244 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Smartphone, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Download } from "lucide-react";
+import { cn } from "../utils/cn";
+
+const tools = [
+  {
+    id: "app",
+    icon: Smartphone,
+    name: "App Móvil de Retos",
+    tag: "Gamificación en casa",
+    color: "bg-ink",
+    accent: "text-lime-pop",
+    desc: "Convierte el salón en un patio de juego. Retos motrices de 3–5 minutos adaptados por edad, con recompensas que desbloquean — nunca castigan.",
+    features: ["120+ retos de salto, giro, lanzamiento y equilibrio", "Modo familia: juega con padres y hermanos", "Sin anuncios ni compras. 100% RGPD-Kids"],
+    cta: "Descargar App",
+    miniIcon: Gamepad2,
+  },
+  {
+    id: "extension",
+    icon: MonitorPause,
+    name: "Extensión de Navegador",
+    tag: "Pausas activas inteligentes",
+    color: "bg-moss",
+    accent: "text-lime-pop",
+    desc: "Detecta el sedentarismo digital y propone pausas activas guiadas. Bloqueo amable por tiempo, nunca punitivo: el movimiento desbloquea.",
+    features: ["Bloqueo suave cada 30 min con cuenta atrás visible", "Vídeos de 3 min: estiramientos, equilibrio, respiración", "Panel familiar con tiempo activo vs. pasivo"],
+    cta: "Instalar extensión",
+    miniIcon: BellRing,
+  },
+  {
+    id: "totem",
+    icon: ScanLine,
+    name: "Tótem Escolar",
+    tag: "El puente físico en el patio",
+    color: "bg-emerald-glow",
+    accent: "text-white",
+    desc: "Un punto físico en el patio donde los retos digitales se hacen reales. Escanea, juega en equipo y suma puntos para tu clase.",
+    features: ["QR + NFC: sin móvil propio, con tarjeta de clase", "Rankings por aula que fomentan cooperación", "Datos solo agregados por centro, nunca individuales"],
+    cta: "Solicitar tótem",
+    miniIcon: QrCode,
+  },
+  {
+    id: "chatbot",
+    icon: Bot,
+    name: "Chatbot Asistente",
+    tag: "Consejos diarios para familias",
+    color: "bg-[#E8A838]",
+    accent: "text-ink",
+    desc: "Un asistente que habla claro a las familias: ideas de juego, rutinas de 10 minutos y explicación sencilla del progreso motor.",
+    features: ["Consejo diario personalizado por edad", "Resuelve dudas: ¿qué es el TGMD-3? ¿cuánto moverse?", "Lenguaje accesible, sin tecnicismos"],
+    cta: "Probar chatbot",
+    miniIcon: MessageCircleHeart,
+  },
+];
+
+export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: string) => void; onChat: () => void }) {
+  const [active, setActive] = useState(0);
+  const tool = tools[active];
+
+  const handleCta = () => {
+    if (tool.id === "chatbot") onChat();
+    else if (tool.id === "totem") document.getElementById("colegios")?.scrollIntoView({ behavior: "smooth" });
+    else onDownload(tool.name);
+  };
+
+  return (
+    <section id="soluciones" className="relative bg-white border-y border-stone-line py-20 md:py-28 overflow-hidden" aria-label="Ecosistema de soluciones">
+      <div aria-hidden className="absolute inset-0 bg-dots opacity-40 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)]" />
+      <div className="relative mx-auto max-w-7xl px-5 md:px-8">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.22em] text-emerald-glow">
+              <span className="h-px w-10 bg-emerald-glow" /> 02 — Nuestra red
+            </p>
+            <h2 className="font-display mt-4 text-[clamp(1.9rem,4.5vw,3.2rem)] font-extrabold leading-[1.05]">
+              Un ecosistema, cuatro puertas al movimiento.
+            </h2>
+            <p className="mt-4 text-muted-ink leading-relaxed">Cada herramienta ataca el mismo problema desde un ángulo distinto: casa, pantalla, patio y familia. Úsalas juntas o por separado.</p>
+          </div>
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-ink">
+            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas · 1 misma cuenta familiar
+          </div>
+        </div>
+
+        {/* selector grid */}
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Herramientas MotriTech">
+          {tools.map((t, i) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={active === i}
+              onClick={() => setActive(i)}
+              className={cn(
+                "group flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300",
+                active === i ? "border-ink bg-ink text-white shadow-soft -translate-y-1" : "border-stone-line bg-paper hover:border-ink/30 hover:bg-cream"
+              )}
+            >
+              <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors", active === i ? t.color + " " + t.accent : "bg-white border border-stone-line text-ink")}>
+                <t.icon className="h-6 w-6" strokeWidth={2} />
+              </span>
+              <span>
+                <span className="block text-[14.5px] font-bold leading-tight">{t.name}</span>
+                <span className={cn("mt-0.5 block text-[12px] font-medium", active === i ? "text-white/60" : "text-muted-ink")}>{t.tag}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* detail panel */}
+        <div className="mt-6 overflow-hidden rounded-[28px] border border-ink/10 bg-paper shadow-soft">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tool.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="grid lg:grid-cols-2"
+              role="tabpanel"
+            >
+              {/* left: info */}
+              <div className="p-7 md:p-12">
+                <span className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-white", tool.color)}>
+                  <tool.miniIcon className="h-3.5 w-3.5" /> {tool.tag}
+                </span>
+                <h3 className="font-display mt-5 text-[clamp(1.5rem,3vw,2.3rem)] font-extrabold leading-tight">{tool.name}</h3>
+                <p className="mt-3 text-[15.5px] leading-relaxed text-muted-ink">{tool.desc}</p>
+                <ul className="mt-6 space-y-3">
+                  {tool.features.map((f) => (
+                    <li key={f} className="flex items-start gap-3 text-[14.5px] font-medium">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-glow/15 text-emerald-glow"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <button onClick={handleCta} className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-semibold text-white transition hover:bg-moss">
+                    {tool.id === "app" || tool.id === "extension" ? <Download className="h-4 w-4" /> : null}
+                    {tool.cta}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <a href="#open-data" className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-6 py-3.5 text-[14px] font-semibold transition hover:border-ink/40">
+                    Ver datos en vivo <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+
+              {/* right: visual mockup */}
+              <div className="relative flex items-center justify-center overflow-hidden bg-ink p-7 md:p-12 min-h-[420px]">
+                <div aria-hidden className="absolute inset-0 bg-dots-light opacity-60" />
+                <div aria-hidden className="absolute -top-20 -right-20 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ background: "#D8FF3D" }} />
+                <div aria-hidden className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full opacity-25 blur-3xl" style={{ background: "#0FA47A" }} />
+
+                {tool.id === "app" && (
+                  <div className="relative w-[240px] rounded-[32px] border-[6px] border-white/15 bg-white shadow-2xl overflow-hidden">
+                    <div className="bg-ink px-4 pb-4 pt-5 text-white">
+                      <p className="text-[10px] uppercase tracking-widest text-white/50">Hoy · Nivel 7</p>
+                      <p className="font-display text-[17px] font-bold">¡Hora del reto! ⚡</p>
+                      <div className="mt-2 h-1.5 rounded-full bg-white/15"><div className="h-full w-[68%] rounded-full bg-lime-pop" /></div>
+                    </div>
+                    <div className="space-y-2 p-3">
+                      {[
+                        { e: "🦘", t: "10 saltos comba", xp: "+8 XP", done: true },
+                        { e: "🌀", t: "3 giros + equilibrio", xp: "+10 XP", done: true },
+                        { e: "🎯", t: "5 lanzamientos diana", xp: "+12 XP", done: false },
+                      ].map((r) => (
+                        <div key={r.t} className={`flex items-center gap-2.5 rounded-2xl border p-2.5 ${r.done ? "border-emerald-glow/30 bg-mint" : "border-stone-line bg-white"}`}>
+                          <span className="text-xl">{r.e}</span>
+                          <span className="flex-1 text-[12px] font-bold leading-tight">{r.t}</span>
+                          <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${r.done ? "bg-emerald-glow text-white" : "bg-cream text-ink"}`}>{r.done ? "✓" : r.xp}</span>
+                        </div>
+                      ))}
+                      <div className="rounded-2xl bg-ink p-3 text-center text-[12px] font-bold text-lime-pop">Jugar reto final →</div>
+                    </div>
+                  </div>
+                )}
+
+                {tool.id === "extension" && (
+                  <div className="relative w-full max-w-[380px] overflow-hidden rounded-2xl bg-white shadow-2xl">
+                    <div className="flex items-center gap-1.5 border-b border-stone-line bg-cream/60 px-4 py-2.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+                      <span className="ml-3 flex-1 rounded-full bg-white px-3 py-1 text-[11px] text-muted-ink">motritech.app/pausa-activa</span>
+                    </div>
+                    <div className="p-6 text-center">
+                      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-mint text-3xl">🧘</span>
+                      <p className="font-display mt-3 text-lg font-extrabold">Llevas 30 min quieto</p>
+                      <p className="mt-1 text-[13px] text-muted-ink">Tu cuerpo pide moverse. 3 minutos y sigues.</p>
+                      <div className="mx-auto mt-4 grid h-24 w-24 place-items-center rounded-full border-[6px] border-mint">
+                        <span className="font-display text-2xl font-extrabold">2:47</span>
+                      </div>
+                      <div className="mt-4 grid grid-cols-2 gap-2">
+                        <span className="rounded-xl bg-ink py-2.5 text-[12.5px] font-bold text-lime-pop">Empezar ▶</span>
+                        <span className="rounded-xl border border-stone-line py-2.5 text-[12.5px] font-bold">Posponer</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {tool.id === "totem" && (
+                  <div className="relative flex items-center gap-5">
+                    <div className="w-[170px] overflow-hidden rounded-[24px] border-[5px] border-white/20 bg-gradient-to-b from-moss to-ink p-4 text-center text-white shadow-2xl">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-lime-pop">CEIP · Patio norte</p>
+                      <div className="mx-auto mt-3 grid h-28 w-28 place-items-center rounded-2xl bg-white p-2">
+                        <QrCode className="h-20 w-20 text-ink" />
+                      </div>
+                      <p className="font-display mt-3 text-[14px] font-bold leading-tight">Escanea y juega con tu clase</p>
+                      <p className="mt-1 text-[11px] text-white/60">4ºB va ganando 🏆</p>
+                    </div>
+                    <div className="hidden sm:block space-y-2">
+                      {["4ºB · 1.240 pts", "4ºA · 1.180 pts", "3ºC · 960 pts"].map((r, i) => (
+                        <div key={r} className={`rounded-xl px-4 py-2.5 text-[12.5px] font-bold ${i === 0 ? "bg-lime-pop text-ink" : "bg-white/10 text-white"}`}>{i + 1}. {r}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tool.id === "chatbot" && (
+                  <div className="relative w-full max-w-[340px] overflow-hidden rounded-[24px] bg-white shadow-2xl">
+                    <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-lime-pop text-lg">🤖</span>
+                      <div><p className="text-[13px] font-bold">Motri · Asistente familiar</p><p className="flex items-center gap-1 text-[11px] text-white/60"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> en línea</p></div>
+                    </div>
+                    <div className="space-y-2.5 p-4 text-[13px]">
+                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">¡Hola! 👋 Hoy toca <strong>equilibrio</strong>. ¿Probamos el reto de la cigüeña? 🦩</p>
+                      <p className="ml-auto max-w-[75%] rounded-2xl rounded-tr-md bg-ink px-3.5 py-2.5 text-white">¡Sí! ¿Cuánto tiempo?</p>
+                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">30 segundos por pierna, 3 rondas. Te guío yo ⏱️</p>
+                      <div className="flex gap-2 pt-1">
+                        <span className="flex-1 rounded-full border border-stone-line px-4 py-2.5 text-[12px] text-muted-ink">Escribe un mensaje…</span>
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-glow text-white">↑</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <p className="absolute bottom-4 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">Vista previa interactiva · Demo</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}

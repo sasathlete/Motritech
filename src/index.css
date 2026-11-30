@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Sora:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #FAFAF6;
+  --color-cream: #F3F1E8;
+  --color-ink: #0C1210;
+  --color-ink-soft: #1A2421;
+  --color-moss: #0E3B2E;
+  --color-pine: #143F32;
+  --color-emerald-glow: #0FA47A;
+  --color-mint: #E6F4EC;
+  --color-mint-deep: #D1EAD9;
+  --color-lime-pop: #D8FF3D;
+  --color-lime-deep: #B8E62E;
+  --color-stone-line: #E7E5DB;
+  --color-muted-ink: #5B6663;
+
+  --shadow-soft: 0 20px 60px -20px rgba(12, 18, 16, 0.15);
+  --shadow-card: 0 8px 30px -12px rgba(12, 18, 16, 0.12);
+  --shadow-pop: 0 12px 40px -8px rgba(15, 164, 122, 0.35);
+
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-delayed: float 7s ease-in-out 1.2s infinite;
+  --animate-pulse-dot: pulseDot 2s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-lime-pop);
+  color: var(--color-ink);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+/* thin elegant scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-paper); }
+::-webkit-scrollbar-thumb { background: #C9C7BB; border-radius: 99px; border: 2px solid var(--color-paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-emerald-glow); }
+
+/* focus visible for a11y */
+:focus-visible {
+  outline: 2px solid var(--color-emerald-glow);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* dotted scientific grid background */
+.bg-dots {
+  background-image: radial-gradient(rgba(12,18,16,0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.bg-dots-light {
+  background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* underline highlight */
+.highlight-lime {
+  background-image: linear-gradient(to top, var(--color-lime-pop) 38%, transparent 38%);
+  padding: 0 0.1em;
+}
+
+/* hide scrollbar for marquee row */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* recharts tooltip reset */
+.recharts-wrapper :focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
