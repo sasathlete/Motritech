@@ -31,6 +31,7 @@ import {
   KeyRound,
   Copy,
   Check,
+  Download,
 } from "lucide-react";
 import { cn } from "../utils/cn";
 import { supabase, type Perfil, type ResultadoMediaPipe, type UserRole } from "../lib/supabase";
@@ -184,9 +185,12 @@ export function CookieBanner({ onOpenLegal }: { onOpenLegal: () => void }) {
   );
 }
 
-/* ---------- REAL SUPABASE + MEDIAPIPE ACCESS & CLASS MODAL ---------- */
+/* ---------- REAL SUPABASE + MEDIAPIPE ACCESS, DEMO & CLASS MODAL ---------- */
 export function DashboardModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [demoChallenge, setDemoChallenge] = useState<ChallengeDef | null>(null);
+  const [demoPickerOpen, setDemoPickerOpen] = useState(false);
+
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -226,6 +230,8 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
     } else {
       document.body.style.overflow = "";
       setActiveChallenge(null);
+      setDemoChallenge(null);
+      setDemoPickerOpen(false);
     }
   }, [open]);
 
@@ -438,6 +444,29 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
+  const exportClassCsv = () => {
+    if (!perfil) return;
+    const headers = ["Centro", "Codigo_Clase", "Alumno", "Ejercicio", "Marca", "Puntuacion_100", "Feedback", "Fecha"];
+    const rows = filteredTeacherResults.map((r) => [
+      `"${(perfil.colegio || "Centro educativo").replace(/"/g, '""')}"`,
+      `"${(perfil.codigo_clase || "").replace(/"/g, '""')}"`,
+      `"${(r.perfiles?.nombre || "Alumno").replace(/"/g, '""')}"`,
+      `"${r.ejercicio.replace(/"/g, '""')}"`,
+      r.repeticiones,
+      r.puntuacion,
+      `"${(r.feedback || "").replace(/"/g, '""')}"`,
+      `"${new Date(r.created_at).toLocaleString("es-ES")}"`,
+    ]);
+    const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map((e) => e.join(";"))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Acta_MotriTech_${perfil.codigo_clase || "Aula"}_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const filteredTeacherResults = classResults.filter((r) => {
     if (!teacherFilter.trim()) return true;
     const q = teacherFilter.toLowerCase();
@@ -470,7 +499,7 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
             onClick={(e) => e.stopPropagation()}
             className={cn(
               "w-full overflow-hidden rounded-3xl bg-white shadow-2xl transition-all",
-              userId ? "max-w-3xl" : "max-w-md"
+              userId || demoPickerOpen || demoChallenge ? "max-w-3xl" : "max-w-md"
             )}
           >
             <div className="flex items-center justify-between bg-ink px-6 py-4 text-white">
@@ -484,6 +513,8 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                         : perfil.rol === "profesor"
                         ? `Control de Aula · ${perfil.colegio || "Mi Centro"}`
                         : "Retos Interactivos Web · Alumno"
+                      : demoPickerOpen || demoChallenge
+                      ? "Modo Demo · Retos con Cámara IA"
                       : "Acceso a MotriTech"}
                   </p>
                   {perfil && (
@@ -522,170 +553,240 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                   <p className="mt-3 text-[14px] font-semibold">Conectando con MotriTech…</p>
                 </div>
               ) : !userId || !perfil ? (
-                <div>
-                  <div className="mb-5 grid grid-cols-2 rounded-full bg-cream p-1">
-                    <button
-                      type="button"
-                      onClick={() => { setAuthMode("login"); setAuthError(""); }}
-                      className={cn(
-                        "flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition",
-                        authMode === "login" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink"
-                      )}
-                    >
-                      <LogIn className="h-3.5 w-3.5" /> Entrar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setAuthMode("register"); setAuthError(""); }}
-                      className={cn(
-                        "flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition",
-                        authMode === "register" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink"
-                      )}
-                    >
-                      <UserPlus className="h-3.5 w-3.5" /> Crear cuenta
-                    </button>
-                  </div>
-
-                  <form onSubmit={handleAuth} className="space-y-3.5">
-                    {authMode === "register" && (
-                      <>
-                        <div>
-                          <label className="mb-1.5 block text-[13px] font-bold">¿Cuál es tu perfil?</label>
-                          <div className="grid grid-cols-2 gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setRol("alumno")}
-                              className={cn(
-                                "flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition",
-                                rol === "alumno"
-                                  ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30"
-                                  : "border-stone-line bg-paper text-muted-ink hover:border-ink/30"
-                              )}
-                            >
-                              <GraduationCap className="h-5 w-5 text-emerald-glow" />
-                              <span className="text-[13px] font-extrabold">Soy Alumno/a</span>
-                              <span className="text-[11px] opacity-75">Me uno con el código de mi clase</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRol("profesor")}
-                              className={cn(
-                                "flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition",
-                                rol === "profesor"
-                                  ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30"
-                                  : "border-stone-line bg-paper text-muted-ink hover:border-ink/30"
-                              )}
-                            >
-                              <Users className="h-5 w-5 text-moss" />
-                              <span className="text-[13px] font-extrabold">Soy Profesor/a</span>
-                              <span className="text-[11px] opacity-75">Gestiono los alumnos de mi aula</span>
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label htmlFor="mt-name" className="mb-1 block text-[13px] font-bold">
-                            Nombre y apellidos (o alias)
-                          </label>
-                          <input
-                            id="mt-name"
-                            type="text"
-                            value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
-                            placeholder="Ej. Lucía García"
-                            className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
-                          />
-                        </div>
-
-                        {rol === "profesor" && (
+                demoChallenge ? (
+                  <MotionLab
+                    challenge={demoChallenge}
+                    isDemo={true}
+                    onBack={() => setDemoChallenge(null)}
+                    onRegisterPrompt={() => {
+                      setDemoChallenge(null);
+                      setDemoPickerOpen(false);
+                      setAuthMode("register");
+                    }}
+                  />
+                ) : demoPickerOpen ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-display text-lg font-extrabold text-ink">Elige un reto para probar en directo</p>
+                        <p className="text-[13px] text-muted-ink">Sesión rápida de 15 segundos sin necesidad de crear cuenta.</p>
+                      </div>
+                      <button
+                        onClick={() => setDemoPickerOpen(false)}
+                        className="rounded-full border border-stone-line px-4 py-1.5 text-[12.5px] font-bold hover:bg-cream"
+                      >
+                        ← Volver a Acceso
+                      </button>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      {CHALLENGES.map((ch) => (
+                        <div
+                          key={ch.id}
+                          className="flex flex-col justify-between rounded-2xl border border-stone-line bg-paper p-4 transition hover:border-ink hover:shadow-card"
+                        >
                           <div>
-                            <label htmlFor="mt-school" className="mb-1 block text-[13px] font-bold">
-                              Centro educativo *
+                            <div className="flex items-center justify-between">
+                              <span className="text-3xl">{ch.emoji}</span>
+                              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                                Demo 15s
+                              </span>
+                            </div>
+                            <h4 className="font-display mt-3 text-[15px] font-extrabold leading-snug">{ch.titulo}</h4>
+                            <p className="mt-1 text-[12px] text-muted-ink">{ch.subtitulo}</p>
+                          </div>
+                          <button
+                            onClick={() => setDemoChallenge(ch)}
+                            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-[12.5px] font-bold text-lime-pop transition hover:bg-moss"
+                          >
+                            <Camera className="h-3.5 w-3.5" /> Probar ahora
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    {/* Botón destacado Modo Demo sin registro */}
+                    <div className="mb-5 rounded-2xl border border-emerald-glow/30 bg-mint/60 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[13px] font-extrabold text-ink">¿Solo quieres probar la cámara IA?</p>
+                          <p className="text-[12px] text-muted-ink">Lanza un reto demo de 15 segundos sin registrarte.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDemoPickerOpen(true)}
+                          className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-bold text-lime-pop transition hover:bg-moss"
+                        >
+                          <Camera className="h-3.5 w-3.5" /> Demo rápida
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mb-5 grid grid-cols-2 rounded-full bg-cream p-1">
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode("login"); setAuthError(""); }}
+                        className={cn(
+                          "flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition",
+                          authMode === "login" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink"
+                        )}
+                      >
+                        <LogIn className="h-3.5 w-3.5" /> Entrar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode("register"); setAuthError(""); }}
+                        className={cn(
+                          "flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition",
+                          authMode === "register" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink"
+                        )}
+                      >
+                        <UserPlus className="h-3.5 w-3.5" /> Crear cuenta
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleAuth} className="space-y-3.5">
+                      {authMode === "register" && (
+                        <>
+                          <div>
+                            <label className="mb-1.5 block text-[13px] font-bold">¿Cuál es tu perfil?</label>
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => setRol("alumno")}
+                                className={cn(
+                                  "flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition",
+                                  rol === "alumno"
+                                    ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30"
+                                    : "border-stone-line bg-paper text-muted-ink hover:border-ink/30"
+                                )}
+                              >
+                                <GraduationCap className="h-5 w-5 text-emerald-glow" />
+                                <span className="text-[13px] font-extrabold">Soy Alumno/a</span>
+                                <span className="text-[11px] opacity-75">Me uno con el código de mi clase</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setRol("profesor")}
+                                className={cn(
+                                  "flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition",
+                                  rol === "profesor"
+                                    ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30"
+                                    : "border-stone-line bg-paper text-muted-ink hover:border-ink/30"
+                                )}
+                              >
+                                <Users className="h-5 w-5 text-moss" />
+                                <span className="text-[13px] font-extrabold">Soy Profesor/a</span>
+                                <span className="text-[11px] opacity-75">Gestiono los alumnos de mi aula</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label htmlFor="mt-name" className="mb-1 block text-[13px] font-bold">
+                              Nombre y apellidos (o alias)
                             </label>
                             <input
-                              id="mt-school"
+                              id="mt-name"
                               type="text"
-                              value={colegioInput}
-                              onChange={(e) => setColegioInput(e.target.value)}
-                              placeholder="Ej. CEIP Cantos Altos"
+                              value={nombre}
+                              onChange={(e) => setNombre(e.target.value)}
+                              placeholder="Ej. Lucía García"
                               className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
                             />
                           </div>
-                        )}
 
-                        <div>
-                          <label htmlFor="mt-class-code" className="mb-1 block text-[13px] font-bold">
-                            {rol === "profesor" ? "Crea un Código de Clase para tus alumnos *" : "Código de Clase de tu profesor/a *"}
-                          </label>
-                          <input
-                            id="mt-class-code"
-                            type="text"
-                            value={codigoClaseInput}
-                            onChange={(e) => setCodigoClaseInput(e.target.value.toUpperCase())}
-                            placeholder="Ej. CANTOS-4B"
-                            className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 font-mono text-[14px] uppercase outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
-                          />
-                          <p className="mt-1 text-[11.5px] text-muted-ink">
-                            {rol === "profesor"
-                              ? "Tus alumnos introducirán este código al registrarse para aparecer solo en tu aula."
-                              : "Pide este código a tu docente para que tus resultados le lleguen a tu grupo."}
-                          </p>
-                        </div>
-                      </>
-                    )}
+                          {rol === "profesor" && (
+                            <div>
+                              <label htmlFor="mt-school" className="mb-1 block text-[13px] font-bold">
+                                Centro educativo *
+                              </label>
+                              <input
+                                id="mt-school"
+                                type="text"
+                                value={colegioInput}
+                                onChange={(e) => setColegioInput(e.target.value)}
+                                placeholder="Ej. CEIP Cantos Altos"
+                                className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
+                              />
+                            </div>
+                          )}
 
-                    <div>
-                      <label htmlFor="mt-email" className="mb-1 block text-[13px] font-bold">
-                        Correo electrónico
-                      </label>
-                      <input
-                        id="mt-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="tu@correo.es"
-                        className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="mt-pass" className="mb-1 block text-[13px] font-bold">
-                        Contraseña (mínimo 6 caracteres)
-                      </label>
-                      <input
-                        id="mt-pass"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••"
-                        className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
-                      />
-                    </div>
-
-                    {authError && (
-                      <p className="rounded-xl bg-red-50 p-3 text-[12.5px] font-medium text-red-700 border border-red-200">
-                        {authError}
-                      </p>
-                    )}
-                    {authInfo && (
-                      <p className="rounded-xl bg-mint p-3 text-[12.5px] font-medium text-moss">
-                        {authInfo}
-                      </p>
-                    )}
-
-                    <button
-                      disabled={authLoading}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-[14px] font-bold text-white hover:bg-moss disabled:opacity-60"
-                    >
-                      {authLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Lock className="h-4 w-4 text-lime-pop" />
+                          <div>
+                            <label htmlFor="mt-class-code" className="mb-1 block text-[13px] font-bold">
+                              {rol === "profesor" ? "Crea un Código de Clase para tus alumnos *" : "Código de Clase de tu profesor/a *"}
+                            </label>
+                            <input
+                              id="mt-class-code"
+                              type="text"
+                              value={codigoClaseInput}
+                              onChange={(e) => setCodigoClaseInput(e.target.value.toUpperCase())}
+                              placeholder="Ej. CANTOS-4B"
+                              className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 font-mono text-[14px] uppercase outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
+                            />
+                            <p className="mt-1 text-[11.5px] text-muted-ink">
+                              {rol === "profesor"
+                                ? "Tus alumnos introducirán este código al registrarse para aparecer solo en tu aula."
+                                : "Pide este código a tu docente para que tus resultados le lleguen a tu grupo."}
+                            </p>
+                          </div>
+                        </>
                       )}
-                      {authMode === "login" ? "Entrar" : "Registrarme y entrar"}
-                    </button>
-                  </form>
-                </div>
+
+                      <div>
+                        <label htmlFor="mt-email" className="mb-1 block text-[13px] font-bold">
+                          Correo electrónico
+                        </label>
+                        <input
+                          id="mt-email"
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="tu@correo.es"
+                          className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="mt-pass" className="mb-1 block text-[13px] font-bold">
+                          Contraseña (mínimo 6 caracteres)
+                        </label>
+                        <input
+                          id="mt-pass"
+                          type="password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••"
+                          className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20"
+                        />
+                      </div>
+
+                      {authError && (
+                        <p className="rounded-xl bg-red-50 p-3 text-[12.5px] font-medium text-red-700 border border-red-200">
+                          {authError}
+                        </p>
+                      )}
+                      {authInfo && (
+                        <p className="rounded-xl bg-mint p-3 text-[12.5px] font-medium text-moss">
+                          {authInfo}
+                        </p>
+                      )}
+
+                      <button
+                        disabled={authLoading}
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-[14px] font-bold text-white hover:bg-moss disabled:opacity-60"
+                      >
+                        {authLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Lock className="h-4 w-4 text-lime-pop" />
+                        )}
+                        {authMode === "login" ? "Entrar" : "Registrarme y entrar"}
+                      </button>
+                    </form>
+                  </div>
+                )
               ) : perfil.rol === "alumno" && !isSuperAdmin ? (
                 <div className="space-y-5">
                   {!perfil.codigo_clase ? (
@@ -734,4 +835,135 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                     </div>
                   </div>
 
-                  <div className="flex gap-
+                  <div className="flex gap-2 border-b border-stone-line pb-3">
+                    <button
+                      onClick={() => { setStudentTab("retos"); setActiveChallenge(null); }}
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition",
+                        studentTab === "retos" ? "bg-ink text-white" : "bg-cream text-muted-ink hover:text-ink"
+                      )}
+                    >
+                      <Camera className="h-4 w-4" /> Retos con Cámara
+                    </button>
+                    <button
+                      onClick={() => { setStudentTab("historial"); setActiveChallenge(null); loadProfileAndData(userId, userEmail); }}
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition",
+                        studentTab === "historial" ? "bg-ink text-white" : "bg-cream text-muted-ink hover:text-ink"
+                      )}
+                    >
+                      <History className="h-4 w-4" /> Mi Historial ({myResults.length})
+                    </button>
+                  </div>
+
+                  {studentTab === "retos" && !activeChallenge && (
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      {CHALLENGES.map((ch) => (
+                        <div
+                          key={ch.id}
+                          className="flex flex-col justify-between rounded-2xl border border-stone-line bg-paper p-4 transition hover:border-ink hover:shadow-card"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-3xl">{ch.emoji}</span>
+                              <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-bold text-ink">
+                                {ch.duracionSeg}s
+                              </span>
+                            </div>
+                            <h4 className="font-display mt-3 text-[15px] font-extrabold leading-snug">{ch.titulo}</h4>
+                            <p className="mt-1 text-[12px] text-muted-ink">{ch.subtitulo}</p>
+                          </div>
+                          <button
+                            onClick={() => setActiveChallenge(ch)}
+                            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-[12.5px] font-bold text-lime-pop transition hover:bg-moss"
+                          >
+                            <Camera className="h-3.5 w-3.5" /> Iniciar reto
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {studentTab === "retos" && activeChallenge && (
+                    <MotionLab
+                      userId={userId}
+                      challenge={activeChallenge}
+                      onSaved={() => loadProfileAndData(userId, userEmail)}
+                      onBack={() => setActiveChallenge(null)}
+                    />
+                  )}
+
+                  {studentTab === "historial" && (
+                    <div className="space-y-2.5">
+                      {loadingData ? (
+                        <div className="py-8 text-center">
+                          <Loader2 className="mx-auto h-6 w-6 animate-spin text-emerald-glow" />
+                        </div>
+                      ) : myResults.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-stone-line p-8 text-center">
+                          <Trophy className="mx-auto h-8 w-8 text-muted-ink" />
+                          <p className="mt-2 text-[14px] font-bold">Aún no tienes pruebas registradas</p>
+                          <p className="mt-1 text-[12.5px] text-muted-ink">
+                            Elige un reto en la pestaña "Retos con Cámara" y guarda tu primera marca.
+                          </p>
+                        </div>
+                      ) : (
+                        myResults.map((r) => (
+                          <div
+                            key={r.id}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-stone-line bg-paper p-4"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-[14px] text-ink">{r.ejercicio}</span>
+                                <span className="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-extrabold text-moss">
+                                  {r.puntuacion}/100 pts
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[12.5px] text-muted-ink">{r.feedback}</p>
+                              <p className="mt-1 text-[11px] text-muted-ink/70">
+                                {new Date(r.created_at).toLocaleString("es-ES", {
+                                  dateStyle: "medium",
+                                  timeStyle: "short",
+                                })}
+                              </p>
+                            </div>
+                            <div className="shrink-0 text-left sm:text-right">
+                              <span className="font-display text-lg font-extrabold text-emerald-glow">
+                                {r.repeticiones}
+                              </span>
+                              <span className="block text-[11px] text-muted-ink">marca registrada</span>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {!perfil.codigo_clase ? (
+                    <form onSubmit={handleSaveClassSettings} className="space-y-3 rounded-2xl border border-emerald-glow/40 bg-mint/60 p-4">
+                      <p className="text-[13.5px] font-extrabold text-ink">Configura tu centro y Código de Clase</p>
+                      <p className="text-[12px] text-muted-ink">
+                        Solo los alumnos que se registren con este código aparecerán en tu aula.
+                      </p>
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={editSchoolName}
+                          onChange={(e) => setEditSchoolName(e.target.value)}
+                          placeholder="Nombre del colegio (ej. CEIP Cantos Altos)"
+                          className="rounded-xl border border-stone-line bg-white px-3.5 py-2 text-[13px]"
+                        />
+                        <input
+                          type="text"
+                          value={editClassCode}
+                          onChange={(e) => setEditClassCode(e.target.value.toUpperCase())}
+                          placeholder="Código de aula (ej. CANTOS-4B)"
+                          className="rounded-xl border border-stone-line bg-white px-3.5 py-2 font-mono text-[13px] uppercase"
+                        />
+                      </div>
+                      <button
+                        disabled={savingClass}
+                        className="rounded-full bg-ink px-5 py-2 text-[12.5px] font-bold text-lime-
