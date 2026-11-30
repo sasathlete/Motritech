@@ -2,11 +2,12 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { School, Users, HeartHandshake, BadgeCheck, ArrowRight, CheckCircle2, ShieldCheck, Clock3, Gift, Loader2 } from "lucide-react";
 import { cn } from "../utils/cn";
+import { supabase } from "../lib/supabase";
 
 type Profile = "colegio" | "familia";
 
 const benefits = [
-  { icon: Gift, title: "Sin coste", desc: "Kit completo: app, extensión, tótem en préstamo y formación." },
+  { icon: Gift, title: "Sin coste", desc: "Kit completo: retos con cámara, pausa activa, panel docente y formación." },
   { icon: BadgeCheck, title: "Informe motor", desc: "Informe agregado por aula con evolución y recomendaciones." },
   { icon: Clock3, title: "Solo 10 min/día", desc: "Integrado en recreo o casa. Cero carga para docentes." },
 ];
@@ -14,6 +15,7 @@ const benefits = [
 export default function Schools() {
   const [profile, setProfile] = useState<Profile>("colegio");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [submitError, setSubmitError] = useState("");
   const [form, setForm] = useState({ nombre: "", email: "", centro: "", ciudad: "", alumnos: "100-300", mensaje: "" });
   const [consent, setConsent] = useState(false);
   const [info, setInfo] = useState(false);
@@ -24,8 +26,9 @@ export default function Schools() {
     setErrors({ ...errors, [k]: "" });
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError("");
     const errs: Record<string, string> = {};
     if (form.nombre.trim().length < 2) errs.nombre = "Escribe tu nombre";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Email no válido";
@@ -33,8 +36,24 @@ export default function Schools() {
     if (!consent) errs.consent = "Necesitamos tu consentimiento para contactarte";
     setErrors(errs);
     if (Object.keys(errs).length) return;
+
     setStatus("sending");
-    setTimeout(() => setStatus("done"), 1400);
+    const { error } = await supabase.from("solicitudes_colegios").insert({
+      centro: form.centro.trim() || (profile === "familia" ? "Familia particular" : "Centro sin especificar"),
+      contacto: `${form.nombre.trim()} (${profile === "colegio" ? "Colegio" : "Familia"})`,
+      email: form.email.trim(),
+      ciudad: form.ciudad.trim() || "No indicada",
+      alumnos: profile === "colegio" ? form.alumnos : "1-3 (Familia)",
+      mensaje: form.mensaje.trim() || (info ? "Solicita recibir avances del estudio." : "Sin mensaje adicional."),
+    });
+
+    if (error) {
+      setStatus("idle");
+      setSubmitError("No se pudo guardar la solicitud: " + error.message);
+      return;
+    }
+
+    setStatus("done");
   };
 
   return (
@@ -94,6 +113,7 @@ export default function Schools() {
                   ] as const).map((p) => (
                     <button
                       key={p.id}
+                      type="button"
                       onClick={() => setProfile(p.id)}
                       aria-pressed={profile === p.id}
                       className={cn(
@@ -111,14 +131,14 @@ export default function Schools() {
                 {status === "done" ? (
                   <motion.div key="ok" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="p-8 md:p-10 text-center">
                     <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mint"><CheckCircle2 className="h-8 w-8 text-emerald-glow" /></span>
-                    <h3 className="font-display mt-5 text-2xl font-extrabold">¡Solicitud recibida!</h3>
+                    <h3 className="font-display mt-5 text-2xl font-extrabold">¡Solicitud registrada!</h3>
                     <p className="mx-auto mt-2 max-w-sm text-[14.5px] text-muted-ink">
-                      Gracias, <strong className="text-ink">{form.nombre || "participante"}</strong>. Te escribiremos a <strong className="text-ink">{form.email}</strong> en menos de 48 h laborables con los siguientes pasos y el consentimiento informado.
+                      Gracias, <strong className="text-ink">{form.nombre || "participante"}</strong>. Hemos guardado tu solicitud en el sistema y te escribiremos a <strong className="text-ink">{form.email}</strong> con los siguientes pasos.
                     </p>
                     <div className="mx-auto mt-6 max-w-sm rounded-2xl bg-cream/70 p-4 text-left text-[13px]">
                       <p className="font-bold">Qué ocurre ahora:</p>
                       <ol className="mt-2 space-y-1.5 text-muted-ink">
-                        <li>1. Revisamos disponibilidade de tótems en tu zona.</li>
+                        <li>1. Revisamos disponibilidad de tótems y grupos en tu zona.</li>
                         <li>2. Enviamos dossier + consentimientos RGPD para familias.</li>
                         <li>3. Agendamos formación de 30 min con tu equipo.</li>
                       </ol>
@@ -178,7 +198,7 @@ export default function Schools() {
 
                     <div className="space-y-3 rounded-2xl bg-cream/60 p-4">
                       <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug">
-                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4.5 w-4.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
+                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
                         <span>
                           He leído y acepto el tratamiento de mis datos para gestionar mi participación en el estudio. <strong>*</strong>
                           <span className="block text-muted-ink">Datos de contacto del adulto solicitante. Nunca pedimos datos directos de menores en este formulario.</span>
@@ -191,12 +211,18 @@ export default function Schools() {
                       {errors.consent && <p className="text-[12px] font-semibold text-red-600">{errors.consent}</p>}
                     </div>
 
+                    {submitError && (
+                      <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-[12.5px] font-medium text-red-700">
+                        {submitError}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
                       disabled={status === "sending"}
                       className="group flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-[15px] font-bold text-white transition hover:bg-moss disabled:opacity-70"
                     >
-                      {status === "sending" ? (<><Loader2 className="h-5 w-5 animate-spin" /> Enviando…</>) : (<>Solicitar participación <ArrowRight className="h-4.5 w-4.5 h-5 w-5 transition-transform group-hover:translate-x-1" /></>)}
+                      {status === "sending" ? (<><Loader2 className="h-5 w-5 animate-spin" /> Guardando solicitud…</>) : (<>Solicitar participación <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" /></>)}
                     </button>
 
                     <p className="flex items-start gap-2 text-[12px] leading-relaxed text-muted-ink">
