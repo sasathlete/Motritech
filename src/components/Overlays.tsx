@@ -6,12 +6,11 @@ import {
   Cookie,
   FileText,
   LayoutDashboard,
-  Download,
   Smartphone,
   MonitorPause,
   Play,
-  Globe,
-  CheckCircle2,
+  Pause,
+  RotateCcw,
   Loader2,
   Lock,
   UserPlus,
@@ -24,6 +23,8 @@ import {
   Trophy,
   Search,
   Activity,
+  Timer,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "../utils/cn";
 import { supabase, type Perfil, type ResultadoMediaPipe, type UserRole } from "../lib/supabase";
@@ -73,7 +74,7 @@ export function LegalModals({ tab, onClose }: { tab: LegalTab; onClose: () => vo
                   <h4 className="font-bold text-ink">1. Titularidad</h4>
                   <p>Este sitio web pertenece al proyecto académico <strong>MotriTech</strong>, Trabajo de Fin de Grado adscrito a la Facultad de Ciencias de la Actividad Física y del Deporte. Responsable académico pendiente de publicación oficial en el repositorio universitario.</p>
                   <h4 className="font-bold text-ink">2. Objeto</h4>
-                  <p>Divulgar la investigación sobre motricidad infantil y tecnología, ofrecer las herramientas del ecosistema (app, extensión, tótem y chatbot) y captar centros colaboradores para la muestra del estudio, sin ánimo de lucro.</p>
+                  <p>Divulgar la investigación sobre motricidad infantil y tecnología, ofrecer las herramientas del ecosistema (retos con cámara, pausa activa, panel docente y chatbot) y captar centros colaboradores para la muestra del estudio, sin ánimo de lucro.</p>
                   <h4 className="font-bold text-ink">3. Propiedad intelectual</h4>
                   <p>Contenidos, marca y software del proyecto para uso académico y divulgativo. Los datasets abiertos se publican bajo licencia CC BY 4.0 con atribución. Las imágenes de esta demo pertenecen a sus autores (Pexels) y se usan con fines ilustrativos.</p>
                   <h4 className="font-bold text-ink">4. Contacto</h4>
@@ -224,7 +225,6 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
       .single();
 
     if (!prof) {
-      // Fallback if profile row wasn't created yet
       const fallbackProf: Perfil = {
         id: uid,
         nombre: meta?.nombre || "Usuario MotriTech",
@@ -536,7 +536,6 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
               ) : perfil.rol === "alumno" ? (
                 /* ---------- STUDENT DASHBOARD ---------- */
                 <div className="space-y-5">
-                  {/* Top KPI strip */}
                   <div className="grid grid-cols-3 gap-3 rounded-2xl bg-mint p-4 text-center">
                     <div className="rounded-xl bg-white p-3 shadow-xs">
                       <p className="font-display text-xl font-extrabold text-ink">{myResults.length}</p>
@@ -554,7 +553,6 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                     </div>
                   </div>
 
-                  {/* Navigation tabs */}
                   <div className="flex gap-2 border-b border-stone-line pb-3">
                     <button
                       onClick={() => { setStudentTab("retos"); setActiveChallenge(null); }}
@@ -765,39 +763,173 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
   );
 }
 
-/* ---------- DOWNLOAD MODAL ---------- */
-export function DownloadModal({ open, tool, onClose }: { open: boolean; tool: string | null; onClose: () => void }) {
+/* ---------- INTERACTIVE ACTIVE BREAK & APP LAUNCHER MODAL ---------- */
+export function DownloadModal({
+  open,
+  tool,
+  onClose,
+  onOpenDashboard,
+}: {
+  open: boolean;
+  tool: string | null;
+  onClose: () => void;
+  onOpenDashboard: () => void;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState(180);
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (open) {
+      setSecondsLeft(180);
+      setRunning(false);
+      setFinished(false);
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          setRunning(false);
+          setFinished(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] grid place-items-center bg-ink/60 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-label="Descargar">
-          <motion.div initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[80] grid place-items-center bg-ink/60 p-4 backdrop-blur-sm"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Herramientas interactivas MotriTech"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
+          >
             <div className="flex items-center justify-between bg-gradient-to-r from-moss to-ink px-6 py-5 text-white">
-              <p className="flex items-center gap-2.5 font-display text-[16px] font-extrabold"><Download className="h-5 w-5 text-lime-pop" /> {tool ? tool : "Descargar ecosistema"}</p>
-              <button onClick={onClose} aria-label="Cerrar" className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-5 w-5" /></button>
+              <p className="flex items-center gap-2.5 font-display text-[16px] font-extrabold">
+                <Timer className="h-5 w-5 text-lime-pop" />
+                {tool ? tool : "Herramientas Interactivas MotriTech"}
+              </p>
+              <button
+                onClick={onClose}
+                aria-label="Cerrar"
+                className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
-            <div className="space-y-3 p-6">
-              <a href="#" onClick={(e) => e.preventDefault()} className="group flex items-center gap-4 rounded-2xl border border-stone-line p-4 transition hover:border-ink hover:shadow-card">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-ink text-white"><Smartphone className="h-6 w-6" /></span>
-                <span className="flex-1"><strong className="block text-[14.5px]">App MotriTech · iOS & Android</strong><span className="text-[12.5px] text-muted-ink">v2.4 · 48 MB · +120 retos · Sin anuncios</span></span>
-                <span className="flex gap-1.5">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-cream transition group-hover:bg-ink group-hover:text-white text-[13px] font-extrabold" title="App Store">iOS</span>
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-cream transition group-hover:bg-ink group-hover:text-white" title="Google Play"><Play className="h-4 w-4" /></span>
+
+            <div className="space-y-4 p-6">
+              {/* Interactive Active Break Timer */}
+              <div className="rounded-2xl border border-emerald-glow/30 bg-mint/60 p-5 text-center">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11.5px] font-bold text-moss">
+                  <MonitorPause className="h-3.5 w-3.5 text-emerald-glow" /> Pausa Activa en vivo
+                </div>
+                <p className="font-display mt-2 text-lg font-extrabold text-ink">
+                  {finished ? "¡Hora de levantarse y moverse! ⚡" : "Temporizador de descanso digital"}
+                </p>
+                <p className="mt-1 text-[12.5px] text-muted-ink">
+                  {finished
+                    ? "Has completado el bloque sentado. Lanza ahora un reto con cámara para sumar puntos."
+                    : "Inicia la cuenta atrás mientras estudias o usas pantallas. Al acabar te avisaremos para hacer un reto."}
+                </p>
+
+                <div className="mx-auto my-4 grid h-28 w-28 place-items-center rounded-full border-[6px] border-emerald-glow bg-white shadow-sm">
+                  <span className="font-display text-3xl font-extrabold text-ink">
+                    {mins}:{secs}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {!finished ? (
+                    <>
+                      <button
+                        onClick={() => setRunning((r) => !r)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[13px] font-bold text-lime-pop transition hover:bg-moss"
+                      >
+                        {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                        {running ? "Pausar" : "Iniciar 3 min"}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSecondsLeft(10);
+                          setRunning(true);
+                          setFinished(false);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-white px-4 py-2.5 text-[12.5px] font-bold text-ink hover:border-ink"
+                      >
+                        Demo rápida (10s)
+                      </button>
+                      <button
+                        onClick={() => {
+                          setRunning(false);
+                          setSecondsLeft(180);
+                          setFinished(false);
+                        }}
+                        aria-label="Reiniciar"
+                        className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-white text-ink hover:border-ink"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={onOpenDashboard}
+                      className="inline-flex items-center gap-2 rounded-full bg-emerald-glow px-6 py-3 text-[13.5px] font-extrabold text-white shadow-md transition hover:bg-moss"
+                    >
+                      <Sparkles className="h-4 w-4" /> Abrir reto con cámara ahora
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Direct Web-App & Camera Launcher */}
+              <button
+                onClick={onOpenDashboard}
+                className="group flex w-full items-center gap-4 rounded-2xl border border-stone-line bg-paper p-4 text-left transition hover:border-ink hover:shadow-card"
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-lime-pop">
+                  <Smartphone className="h-6 w-6" />
                 </span>
-              </a>
-              <a href="#" onClick={(e) => e.preventDefault()} className="group flex items-center gap-4 rounded-2xl border border-stone-line p-4 transition hover:border-ink hover:shadow-card">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-moss text-lime-pop"><MonitorPause className="h-6 w-6" /></span>
-                <span className="flex-1"><strong className="block text-[14.5px]">Extensión Pausa Activa</strong><span className="text-[12.5px] text-muted-ink">Chrome · Edge · Firefox · 1 clic, sin registro</span></span>
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-cream transition group-hover:bg-ink group-hover:text-white" title="Chrome Web Store"><Globe className="h-5 w-5" /></span>
-              </a>
+                <span className="flex-1">
+                  <strong className="block text-[14.5px] text-ink">App Web MotriTech · Retos con Cámara</strong>
+                  <span className="text-[12.5px] text-muted-ink">
+                    Abre el laboratorio motor directamente en tu navegador (o añádelo a tu pantalla de inicio en móvil).
+                  </span>
+                </span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream transition group-hover:bg-ink group-hover:text-lime-pop">
+                  <Camera className="h-4 w-4" />
+                </span>
+              </button>
+
               <p className="flex items-start gap-2 pt-1 text-[12px] leading-relaxed text-muted-ink">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-glow" />
-                Versión piloto de investigación. Al instalar aceptas el tratamiento anonimizado de métricas de uso con fines científicos. Sin cuentas para menores: la cuenta es siempre familiar.
+                Todas las herramientas funcionan directamente desde la web sin descargas externas ni rastreo. El análisis postural con cámara se ejecuta en local y solo guarda las métricas numéricas en tu perfil.
               </p>
             </div>
           </motion.div>
