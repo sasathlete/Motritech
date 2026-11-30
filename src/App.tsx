@@ -93,7 +93,7 @@ export default function App() {
     <div id="contenido" className="min-h-screen bg-paper text-ink antialiased">
       <Header onDashboard={() => setDashboard(true)} />
       <main>
-        <Hero onDownload={() => openDownload()} />
+        <Hero onDownload={() => setDashboard(true)} />
         <Marquee />
         <Research />
         <PhotoBand />
