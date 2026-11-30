@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpenText, Download, ShieldCheck, FlaskConical, Sparkles, Play, Pause, Zap, HeartPulse } from "lucide-react";
+import { ArrowRight, BookOpenText, Camera, ShieldCheck, FlaskConical, Sparkles, Play, Pause, Zap, HeartPulse } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const fadeUp = {
@@ -21,7 +21,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
 
   return (
     <section id="inicio" className="relative overflow-hidden pt-[132px] md:pt-[148px] pb-10 md:pb-16" aria-label="Inicio">
-      {/* soft background washes */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute -top-32 right-[-10%] h-[560px] w-[560px] rounded-full bg-mint blur-[1px] opacity-70" style={{ background: "radial-gradient(circle, #E6F4EC 0%, transparent 68%)" }} />
         <div className="absolute top-[40%] left-[-12%] h-[520px] w-[520px] rounded-full opacity-60" style={{ background: "radial-gradient(circle, #F3EFD8 0%, transparent 70%)" }} />
@@ -29,7 +28,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
       </div>
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
-        {/* LEFT */}
         <div className="max-w-2xl">
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-[12.5px] font-semibold shadow-sm">
@@ -62,8 +60,8 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
               onClick={onDownload}
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-ink px-7 py-4 text-[15px] font-semibold text-white shadow-soft transition-all hover:bg-moss hover:shadow-pop hover:-translate-y-0.5"
             >
-              <Download className="h-4.5 w-4.5 h-5 w-5" />
-              Descargar App & Extensión
+              <Camera className="h-5 w-5 text-lime-pop" />
+              Probar Retos con Cámara
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <a
@@ -90,7 +88,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           </motion.div>
         </div>
 
-        {/* RIGHT — photo composition */}
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -105,7 +102,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
-            {/* bottom overlay bar */}
             <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl bg-white/92 p-3 pl-4 shadow-card backdrop-blur-xl" style={{ background: "rgba(255,255,255,0.94)" }}>
               <div className="flex items-center gap-3">
                 <button
@@ -126,7 +122,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             </div>
           </div>
 
-          {/* floating card top */}
           <div className="absolute -left-3 sm:-left-8 top-6 animate-float rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-card backdrop-blur">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint text-moss"><HeartPulse className="h-5 w-5" /></span>
@@ -142,7 +137,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             </div>
           </div>
 
-          {/* floating badge bottom */}
           <div className="absolute -right-2 sm:-right-6 bottom-24 animate-float-delayed rounded-2xl bg-ink p-4 text-white shadow-soft">
             <p className="text-[11px] font-medium uppercase tracking-widest text-white/60">Equilibrio</p>
             <p className="font-display text-2xl font-extrabold text-lime-pop">+18%</p>
@@ -151,7 +145,6 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
         </motion.div>
       </div>
 
-      {/* stats strip */}
       <div className="relative mx-auto mt-12 md:mt-16 max-w-7xl px-5 md:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card">
           {[
