@@ -25,10 +25,24 @@ import {
   Activity,
   Timer,
   Sparkles,
+  School,
+  Mail,
+  MapPin,
 } from "lucide-react";
 import { cn } from "../utils/cn";
 import { supabase, type Perfil, type ResultadoMediaPipe, type UserRole } from "../lib/supabase";
 import MotionLab, { CHALLENGES, type ChallengeDef } from "./MotionLab";
+
+interface SolicitudColegio {
+  id: number;
+  created_at: string;
+  centro: string;
+  contacto: string;
+  email: string;
+  ciudad: string;
+  alumnos: string;
+  mensaje: string;
+}
 
 /* ---------- LEGAL MODALS ---------- */
 export type LegalTab = "aviso" | "privacidad" | "cookies" | null;
@@ -187,9 +201,11 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
   const [activeChallenge, setActiveChallenge] = useState<ChallengeDef | null>(null);
   const [myResults, setMyResults] = useState<ResultadoMediaPipe[]>([]);
 
-  // Teacher state
+  // Teacher / Admin state
+  const [teacherTab, setTeacherTab] = useState<"resultados" | "solicitudes">("resultados");
   const [allResults, setAllResults] = useState<ResultadoMediaPipe[]>([]);
   const [allProfiles, setAllProfiles] = useState<Perfil[]>([]);
+  const [solicitudes, setSolicitudes] = useState<SolicitudColegio[]>([]);
   const [teacherFilter, setTeacherFilter] = useState("");
   const [loadingData, setLoadingData] = useState(false);
 
@@ -237,15 +253,17 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
     setPerfil(prof);
 
     if (prof.rol === "profesor") {
-      const [{ data: resData }, { data: profData }] = await Promise.all([
+      const [{ data: resData }, { data: profData }, { data: solData }] = await Promise.all([
         supabase
           .from("resultados_mediapipe")
           .select("*, perfiles(nombre, rol)")
           .order("created_at", { ascending: false }),
         supabase.from("perfiles").select("*").order("created_at", { ascending: false }),
+        supabase.from("solicitudes_colegios").select("*").order("created_at", { ascending: false }),
       ]);
       setAllResults((resData as ResultadoMediaPipe[]) || []);
       setAllProfiles((profData as Perfil[]) || []);
+      setSolicitudes((solData as SolicitudColegio[]) || []);
     } else {
       const { data: resData } = await supabase
         .from("resultados_mediapipe")
@@ -318,6 +336,7 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
     setActiveChallenge(null);
     setMyResults([]);
     setAllResults([]);
+    setSolicitudes([]);
   };
 
   const filteredTeacherResults = allResults.filter((r) => {
@@ -659,7 +678,7 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                   )}
                 </div>
               ) : (
-                /* ---------- TEACHER DASHBOARD ---------- */
+                /* ---------- TEACHER & ADMIN DASHBOARD ---------- */
                 <div className="space-y-5">
                   <div className="grid grid-cols-3 gap-3 rounded-2xl bg-ink p-4 text-center text-white">
                     <div className="rounded-xl bg-white/10 p-3">
@@ -673,28 +692,32 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                       <p className="text-[11px] text-white/70">Pruebas totales</p>
                     </div>
                     <div className="rounded-xl bg-white/10 p-3">
-                      <p className="font-display text-xl font-extrabold text-lime-pop">
-                        {allResults.length > 0
-                          ? Math.round(
-                              allResults.reduce((acc, r) => acc + (r.puntuacion || 0), 0) / allResults.length
-                            )
-                          : 0}
-                        /100
-                      </p>
-                      <p className="text-[11px] text-white/70">Media del grupo</p>
+                      <p className="font-display text-xl font-extrabold text-lime-pop">{solicitudes.length}</p>
+                      <p className="text-[11px] text-white/70">Centros interesados</p>
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink" />
-                      <input
-                        type="text"
-                        value={teacherFilter}
-                        onChange={(e) => setTeacherFilter(e.target.value)}
-                        placeholder="Filtrar por nombre de alumno o ejercicio…"
-                        className="w-full rounded-full border border-stone-line bg-paper pl-10 pr-4 py-2 text-[13px] outline-none focus:border-emerald-glow"
-                      />
+                  {/* Teacher / Admin Navigation Tabs */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-line pb-3">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setTeacherTab("resultados")}
+                        className={cn(
+                          "flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition",
+                          teacherTab === "resultados" ? "bg-ink text-white" : "bg-cream text-muted-ink hover:text-ink"
+                        )}
+                      >
+                        <Users className="h-4 w-4" /> Resultados del grupo ({allResults.length})
+                      </button>
+                      <button
+                        onClick={() => setTeacherTab("solicitudes")}
+                        className={cn(
+                          "flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition",
+                          teacherTab === "solicitudes" ? "bg-ink text-white" : "bg-cream text-muted-ink hover:text-ink"
+                        )}
+                      >
+                        <School className="h-4 w-4" /> Solicitudes recibidas ({solicitudes.length})
+                      </button>
                     </div>
                     <button
                       onClick={() => loadProfileAndData(userId)}
@@ -704,237 +727,89 @@ export function DashboardModal({ open, onClose }: { open: boolean; onClose: () =
                     </button>
                   </div>
 
-                  {loadingData ? (
-                    <div className="py-10 text-center">
-                      <Loader2 className="mx-auto h-7 w-7 animate-spin text-emerald-glow" />
-                    </div>
-                  ) : filteredTeacherResults.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-stone-line p-8 text-center">
-                      <Users className="mx-auto h-8 w-8 text-muted-ink" />
-                      <p className="mt-2 text-[14px] font-bold">Sin resultados registrados todavía</p>
-                      <p className="mt-1 text-[12.5px] text-muted-ink">
-                        Cuando tus alumnos completen retos con cámara desde su cuenta, aparecerán aquí al instante.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto rounded-2xl border border-stone-line">
-                      <table className="w-full text-left text-[13px]">
-                        <thead className="bg-cream text-[11.5px] uppercase tracking-wider text-muted-ink">
-                          <tr>
-                            <th className="px-4 py-3">Alumno/a</th>
-                            <th className="px-4 py-3">Reto / Ejercicio</th>
-                            <th className="px-4 py-3">Marca</th>
-                            <th className="px-4 py-3">Nota</th>
-                            <th className="px-4 py-3">Fecha</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-line bg-white">
-                          {filteredTeacherResults.map((r) => (
-                            <tr key={r.id} className="hover:bg-paper">
-                              <td className="px-4 py-3 font-bold text-ink">
-                                {r.perfiles?.nombre || "Alumno/a"}
-                              </td>
-                              <td className="px-4 py-3">
-                                <span className="font-medium">{r.ejercicio}</span>
-                                <span className="block text-[11px] text-muted-ink">{r.feedback}</span>
-                              </td>
-                              <td className="px-4 py-3 font-mono font-bold">{r.repeticiones}</td>
-                              <td className="px-4 py-3">
-                                <span className="rounded-full bg-mint px-2.5 py-1 text-[11.5px] font-extrabold text-moss">
-                                  {r.puntuacion}/100
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-[11.5px] text-muted-ink whitespace-nowrap">
-                                {new Date(r.created_at).toLocaleDateString("es-ES")}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-/* ---------- INTERACTIVE ACTIVE BREAK & APP LAUNCHER MODAL ---------- */
-export function DownloadModal({
-  open,
-  tool,
-  onClose,
-  onOpenDashboard,
-}: {
-  open: boolean;
-  tool: string | null;
-  onClose: () => void;
-  onOpenDashboard: () => void;
-}) {
-  const [secondsLeft, setSecondsLeft] = useState(180);
-  const [running, setRunning] = useState(false);
-  const [finished, setFinished] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    if (open) {
-      setSecondsLeft(180);
-      setRunning(false);
-      setFinished(false);
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(id);
-          setRunning(false);
-          setFinished(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [running]);
-
-  const mins = Math.floor(secondsLeft / 60);
-  const secs = String(secondsLeft % 60).padStart(2, "0");
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[80] grid place-items-center bg-ink/60 p-4 backdrop-blur-sm"
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Herramientas interactivas MotriTech"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between bg-gradient-to-r from-moss to-ink px-6 py-5 text-white">
-              <p className="flex items-center gap-2.5 font-display text-[16px] font-extrabold">
-                <Timer className="h-5 w-5 text-lime-pop" />
-                {tool ? tool : "Herramientas Interactivas MotriTech"}
-              </p>
-              <button
-                onClick={onClose}
-                aria-label="Cerrar"
-                className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 p-6">
-              {/* Interactive Active Break Timer */}
-              <div className="rounded-2xl border border-emerald-glow/30 bg-mint/60 p-5 text-center">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11.5px] font-bold text-moss">
-                  <MonitorPause className="h-3.5 w-3.5 text-emerald-glow" /> Pausa Activa en vivo
-                </div>
-                <p className="font-display mt-2 text-lg font-extrabold text-ink">
-                  {finished ? "¡Hora de levantarse y moverse! ⚡" : "Temporizador de descanso digital"}
-                </p>
-                <p className="mt-1 text-[12.5px] text-muted-ink">
-                  {finished
-                    ? "Has completado el bloque sentado. Lanza ahora un reto con cámara para sumar puntos."
-                    : "Inicia la cuenta atrás mientras estudias o usas pantallas. Al acabar te avisaremos para hacer un reto."}
-                </p>
-
-                <div className="mx-auto my-4 grid h-28 w-28 place-items-center rounded-full border-[6px] border-emerald-glow bg-white shadow-sm">
-                  <span className="font-display text-3xl font-extrabold text-ink">
-                    {mins}:{secs}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {!finished ? (
+                  {teacherTab === "resultados" ? (
                     <>
-                      <button
-                        onClick={() => setRunning((r) => !r)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-[13px] font-bold text-lime-pop transition hover:bg-moss"
-                      >
-                        {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                        {running ? "Pausar" : "Iniciar 3 min"}
-                      </button>
-                      <button
-                        onClick={() => {
-                          setSecondsLeft(10);
-                          setRunning(true);
-                          setFinished(false);
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-ink/20 bg-white px-4 py-2.5 text-[12.5px] font-bold text-ink hover:border-ink"
-                      >
-                        Demo rápida (10s)
-                      </button>
-                      <button
-                        onClick={() => {
-                          setRunning(false);
-                          setSecondsLeft(180);
-                          setFinished(false);
-                        }}
-                        aria-label="Reiniciar"
-                        className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-white text-ink hover:border-ink"
-                      >
-                        <RotateCcw className="h-4 w-4" />
-                      </button>
+                      <div className="relative">
+                        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink" />
+                        <input
+                          type="text"
+                          value={teacherFilter}
+                          onChange={(e) => setTeacherFilter(e.target.value)}
+                          placeholder="Filtrar por nombre de alumno o ejercicio…"
+                          className="w-full rounded-full border border-stone-line bg-paper pl-10 pr-4 py-2 text-[13px] outline-none focus:border-emerald-glow"
+                        />
+                      </div>
+
+                      {loadingData ? (
+                        <div className="py-10 text-center">
+                          <Loader2 className="mx-auto h-7 w-7 animate-spin text-emerald-glow" />
+                        </div>
+                      ) : filteredTeacherResults.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-stone-line p-8 text-center">
+                          <Users className="mx-auto h-8 w-8 text-muted-ink" />
+                          <p className="mt-2 text-[14px] font-bold">Sin resultados registrados todavía</p>
+                          <p className="mt-1 text-[12.5px] text-muted-ink">
+                            Cuando tus alumnos completen retos con cámara desde su cuenta, aparecerán aquí al instante.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto rounded-2xl border border-stone-line">
+                          <table className="w-full text-left text-[13px]">
+                            <thead className="bg-cream text-[11.5px] uppercase tracking-wider text-muted-ink">
+                              <tr>
+                                <th className="px-4 py-3">Alumno/a</th>
+                                <th className="px-4 py-3">Reto / Ejercicio</th>
+                                <th className="px-4 py-3">Marca</th>
+                                <th className="px-4 py-3">Nota</th>
+                                <th className="px-4 py-3">Fecha</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-stone-line bg-white">
+                              {filteredTeacherResults.map((r) => (
+                                <tr key={r.id} className="hover:bg-paper">
+                                  <td className="px-4 py-3 font-bold text-ink">
+                                    {r.perfiles?.nombre || "Alumno/a"}
+                                  </td>
+                                  <td className="px-4 py-3">
+                                    <span className="font-medium">{r.ejercicio}</span>
+                                    <span className="block text-[11px] text-muted-ink">{r.feedback}</span>
+                                  </td>
+                                  <td className="px-4 py-3 font-mono font-bold">{r.repeticiones}</td>
+                                  <td className="px-4 py-3">
+                                    <span className="rounded-full bg-mint px-2.5 py-1 text-[11.5px] font-extrabold text-moss">
+                                      {r.puntuacion}/100
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3 text-[11px] text-muted-ink whitespace-nowrap">
+                                    {new Date(r.created_at).toLocaleDateString("es-ES")}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
                     </>
                   ) : (
-                    <button
-                      onClick={onOpenDashboard}
-                      className="inline-flex items-center gap-2 rounded-full bg-emerald-glow px-6 py-3 text-[13.5px] font-extrabold text-white shadow-md transition hover:bg-moss"
-                    >
-                      <Sparkles className="h-4 w-4" /> Abrir reto con cámara ahora
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Direct Web-App & Camera Launcher */}
-              <button
-                onClick={onOpenDashboard}
-                className="group flex w-full items-center gap-4 rounded-2xl border border-stone-line bg-paper p-4 text-left transition hover:border-ink hover:shadow-card"
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-lime-pop">
-                  <Smartphone className="h-6 w-6" />
-                </span>
-                <span className="flex-1">
-                  <strong className="block text-[14.5px] text-ink">App Web MotriTech · Retos con Cámara</strong>
-                  <span className="text-[12.5px] text-muted-ink">
-                    Abre el laboratorio motor directamente en tu navegador (o añádelo a tu pantalla de inicio en móvil).
-                  </span>
-                </span>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream transition group-hover:bg-ink group-hover:text-lime-pop">
-                  <Camera className="h-4 w-4" />
-                </span>
-              </button>
-
-              <p className="flex items-start gap-2 pt-1 text-[12px] leading-relaxed text-muted-ink">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-glow" />
-                Todas las herramientas funcionan directamente desde la web sin descargas externas ni rastreo. El análisis postural con cámara se ejecuta en local y solo guarda las métricas numéricas en tu perfil.
-              </p>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
+                    /* ---------- SCHOOL & FAMILY REQUESTS TAB ---------- */
+                    <div className="space-y-3">
+                      {loadingData ? (
+                        <div className="py-10 text-center">
+                          <Loader2 className="mx-auto h-7 w-7 animate-spin text-emerald-glow" />
+                        </div>
+                      ) : solicitudes.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-stone-line p-8 text-center">
+                          <School className="mx-auto h-8 w-8 text-muted-ink" />
+                          <p className="mt-2 text-[14px] font-bold">Aún no hay solicitudes recibidas</p>
+                          <p className="mt-1 text-[12.5px] text-muted-ink">
+                            Cuando un centro educativo o familia rellene el formulario de la sección "Participa", aparecerá aquí con su contacto.
+                          </p>
+                        </div>
+                      ) : (
+                        solicitudes.map((s) => (
+                          <div key={s.id} className="rounded-2xl border border-stone-line bg-paper p-4 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-display text-[15px] font-extrabold text-ink">{s.centro}</span>
+                                <span className="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-bold text-moss">
+                                  {s.alumnos} alumnos
