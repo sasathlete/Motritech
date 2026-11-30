@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Smartphone, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Camera, Timer } from "lucide-react";
+import { MonitorPlay, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Camera, Timer } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const tools = [
   {
     id: "app",
-    icon: Smartphone,
-    name: "App Móvil de Retos",
-    tag: "Gamificación en casa",
+    icon: MonitorPlay,
+    name: "Retos Interactivos Web",
+    tag: "Visión artificial en navegador",
     color: "bg-ink",
     accent: "text-lime-pop",
-    desc: "Convierte el salón en un patio de juego. Retos motrices de 3–5 minutos evaluados por cámara en tiempo real, con recompensas que desbloquean — nunca castigan.",
-    features: ["Retos interactivos de sentadilla, salto y equilibrio con IA", "Modo web-app instalable en cualquier móvil sin tiendas externas", "Sin anuncios ni compras. 100% RGPD-Kids"],
+    desc: "Convierte cualquier pantalla con cámara en un laboratorio motor. Retos de 3–5 minutos evaluados en tiempo real desde la propia web, sin descargar ninguna app.",
+    features: ["Retos interactivos de sentadilla, salto y equilibrio con cámara", "Funciona directo desde el navegador en móvil, tablet o portátil", "Sin anuncios ni compras. 100% RGPD-Kids"],
     cta: "Abrir retos con cámara",
     miniIcon: Gamepad2,
   },
@@ -31,13 +31,13 @@ const tools = [
   {
     id: "totem",
     icon: ScanLine,
-    name: "Tótem Escolar",
-    tag: "El puente físico en el patio",
+    name: "Control de Aula Docente",
+    tag: "Seguimiento por código de clase",
     color: "bg-emerald-glow",
     accent: "text-white",
-    desc: "Un punto físico y panel de aula donde los retos digitales se hacen reales. Escanea, juega en equipo y registra el progreso de toda la clase.",
-    features: ["Panel Docente conectado en tiempo real con el grupo", "Evaluación objetiva por sesión y alumno en el aula", "Datos anonimizados y agregados por centro"],
-    cta: "Abrir Panel Docente",
+    desc: "Cada docente dispone de su propio código de clase para evaluar únicamente a su grupo escolar y consultar su evolución motriz.",
+    features: ["Aislamiento total por centro educativo y código de aula", "Evaluación objetiva por sesión y alumno en el aula", "Datos anonimizados y agregados por centro"],
+    cta: "Abrir Panel de Aula",
     miniIcon: QrCode,
   },
   {
@@ -84,14 +84,13 @@ export default function Ecosystem({
             <h2 className="font-display mt-4 text-[clamp(1.9rem,4.5vw,3.2rem)] font-extrabold leading-[1.05]">
               Un ecosistema, cuatro puertas al movimiento.
             </h2>
-            <p className="mt-4 text-muted-ink leading-relaxed">Cada herramienta ataca el mismo problema desde un ángulo distinto: casa, pantalla, patio y familia. Úsalas juntas o por separado.</p>
+            <p className="mt-4 text-muted-ink leading-relaxed">Cada herramienta ataca el mismo problema desde un ángulo distinto: casa, pantalla, aula y familia. Todo integrado directamente en la web.</p>
           </div>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-ink">
-            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas · 1 misma cuenta familiar
+            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas · 100% web sin descargas
           </div>
         </div>
 
-        {/* selector grid */}
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Herramientas MotriTech">
           {tools.map((t, i) => (
             <button
@@ -115,7 +114,6 @@ export default function Ecosystem({
           ))}
         </div>
 
-        {/* detail panel */}
         <div className="mt-6 overflow-hidden rounded-[28px] border border-ink/10 bg-paper shadow-soft">
           <AnimatePresence mode="wait">
             <motion.div
@@ -127,7 +125,6 @@ export default function Ecosystem({
               className="grid lg:grid-cols-2"
               role="tabpanel"
             >
-              {/* left: info */}
               <div className="p-7 md:p-12">
                 <span className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-white", tool.color)}>
                   <tool.miniIcon className="h-3.5 w-3.5" /> {tool.tag}
@@ -155,7 +152,6 @@ export default function Ecosystem({
                 </div>
               </div>
 
-              {/* right: visual mockup */}
               <div className="relative flex items-center justify-center overflow-hidden bg-ink p-7 md:p-12 min-h-[420px]">
                 <div aria-hidden className="absolute inset-0 bg-dots-light opacity-60" />
                 <div aria-hidden className="absolute -top-20 -right-20 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ background: "#D8FF3D" }} />
@@ -164,7 +160,7 @@ export default function Ecosystem({
                 {tool.id === "app" && (
                   <div onClick={onDashboard} className="cursor-pointer relative w-[240px] rounded-[32px] border-[6px] border-white/15 bg-white shadow-2xl overflow-hidden transition hover:scale-105">
                     <div className="bg-ink px-4 pb-4 pt-5 text-white">
-                      <p className="text-[10px] uppercase tracking-widest text-white/50">Hoy · Nivel 7</p>
+                      <p className="text-[10px] uppercase tracking-widest text-white/50">Laboratorio Web</p>
                       <p className="font-display text-[17px] font-bold">¡Hora del reto! ⚡</p>
                       <div className="mt-2 h-1.5 rounded-full bg-white/15"><div className="h-full w-[68%] rounded-full bg-lime-pop" /></div>
                     </div>
@@ -208,16 +204,16 @@ export default function Ecosystem({
                 {tool.id === "totem" && (
                   <div onClick={onDashboard} className="cursor-pointer relative flex items-center gap-5 transition hover:scale-105">
                     <div className="w-[170px] overflow-hidden rounded-[24px] border-[5px] border-white/20 bg-gradient-to-b from-moss to-ink p-4 text-center text-white shadow-2xl">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-lime-pop">CEIP · Panel Aula</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-lime-pop">Código de Aula</p>
                       <div className="mx-auto mt-3 grid h-28 w-28 place-items-center rounded-2xl bg-white p-2">
                         <QrCode className="h-20 w-20 text-ink" />
                       </div>
-                      <p className="font-display mt-3 text-[14px] font-bold leading-tight">Ver resultados del grupo</p>
+                      <p className="font-display mt-3 text-[14px] font-bold leading-tight">Gestiona tus alumnos</p>
                       <p className="mt-1 text-[11px] text-white/60">Acceso docente 🏆</p>
                     </div>
                     <div className="hidden sm:block space-y-2">
-                      {["4ºB · 1.240 pts", "4ºA · 1.180 pts", "3ºC · 960 pts"].map((r, i) => (
-                        <div key={r} className={`rounded-xl px-4 py-2.5 text-[12.5px] font-bold ${i === 0 ? "bg-lime-pop text-ink" : "bg-white/10 text-white"}`}>{i + 1}. {r}</div>
+                      {["CANTOS-4B · 20 alumnos", "CANTERAS-3A · 23 alumnos", "Datos aislados por clase"].map((r, i) => (
+                        <div key={r} className={`rounded-xl px-4 py-2.5 text-[12.5px] font-bold ${i === 0 ? "bg-lime-pop text-ink" : "bg-white/10 text-white"}`}>{r}</div>
                       ))}
                     </div>
                   </div>
