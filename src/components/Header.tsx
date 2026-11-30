@@ -8,7 +8,6 @@ const links = [
   { label: "El Proyecto", href: "#proyecto" },
   { label: "Soluciones", href: "#soluciones" },
   { label: "Colegios", href: "#colegios" },
-  { label: "Open Data", href: "#open-data" },
 ];
 
 export default function Header({ onDashboard }: { onDashboard: () => void }) {
@@ -41,7 +40,7 @@ export default function Header({ onDashboard }: { onDashboard: () => void }) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-pop opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-pop" />
               </span>
-              Red viva · <strong className="font-semibold text-lime-pop">1.284</strong> menores en movimiento esta semana
+              Ecosistema educativo · Evaluación y desarrollo motriz infantil
             </p>
             <p className="text-white/60">TFG · 4º CC. Actividad Física y del Deporte · Datos agregados y anonimizados</p>
           </div>
