@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpenText, Camera, ShieldCheck, FlaskConical, Sparkles, Play, Pause, Zap, HeartPulse } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -8,16 +8,7 @@ const fadeUp = {
 };
 
 export default function Hero({ onDownload }: { onDownload: () => void }) {
-  const [liveCount, setLiveCount] = useState(142);
   const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const id = setInterval(() => {
-      setLiveCount((c) => Math.max(90, Math.min(220, c + Math.round((Math.random() - 0.45) * 8))));
-    }, 2200);
-    return () => clearInterval(id);
-  }, [paused]);
 
   return (
     <section id="inicio" className="relative overflow-hidden pt-[132px] md:pt-[148px] pb-10 md:pb-16" aria-label="Inicio">
@@ -36,7 +27,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             </span>
             <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white">
               <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-lime-pop" />
-              {liveCount} activos ahora
+              Fase piloto abierta · Curso 2026–27
             </span>
           </motion.div>
 
@@ -52,7 +43,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           </motion.h1>
 
           <motion.p variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-6 max-w-xl text-[16.5px] md:text-lg leading-relaxed text-muted-ink">
-            Proyecto de investigación de 4º de Ciencias de la Actividad Física y del Deporte sobre el impacto de la tecnología en la <strong className="font-semibold text-ink">motricidad infantil</strong>. Ciencia, juego y datos abiertos para mover a la próxima generación.
+            Proyecto de investigación de 4º de Ciencias de la Actividad Física y del Deporte sobre el impacto de la tecnología en la <strong className="font-semibold text-ink">motricidad infantil</strong>. Ciencia, evaluación con cámara y juego activo para el aula y el hogar.
           </motion.p>
 
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -76,15 +67,15 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={4} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px] text-muted-ink">
             <span className="flex items-center gap-2">
               <span className="flex -space-x-2">
-                {["CL", "SV", "MT", "JR"].map((t, i) => (
+                {["EF", "IA", "TG", "MT"].map((t, i) => (
                   <span key={t} className={`grid h-8 w-8 place-items-center rounded-full border-2 border-paper text-[10px] font-bold text-white ${["bg-moss", "bg-emerald-glow", "bg-ink", "bg-[#7A9E4D]"][i]}`}>{t}</span>
                 ))}
               </span>
-              <span><strong className="text-ink">12 colegios</strong> en muestra piloto</span>
+              <span><strong className="text-ink">Centros escolares</strong> en captación</span>
             </span>
             <span className="hidden sm:block h-4 w-px bg-ink/15" />
             <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-glow" /> RGPD · Menores protegidos</span>
-            <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-emerald-glow" /> 100% Open Data agregado</span>
+            <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-emerald-glow" /> Visión artificial en navegador</span>
           </motion.div>
         </div>
 
@@ -117,7 +108,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
                 </div>
               </div>
               <div className="flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-[12px] font-bold text-moss">
-                <Zap className="h-3.5 w-3.5" /> +12 XP
+                <Zap className="h-3.5 w-3.5" /> Reto activo
               </div>
             </div>
           </div>
@@ -126,8 +117,8 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint text-moss"><HeartPulse className="h-5 w-5" /></span>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">Actividad media</p>
-                <p className="font-display text-xl font-extrabold">48 <span className="text-[13px] font-semibold text-muted-ink">min/día</span></p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">Meta diaria OMS</p>
+                <p className="font-display text-xl font-extrabold">60 <span className="text-[13px] font-semibold text-muted-ink">min/día</span></p>
               </div>
             </div>
             <div className="mt-2.5 flex gap-1">
@@ -138,9 +129,9 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           </div>
 
           <div className="absolute -right-2 sm:-right-6 bottom-24 animate-float-delayed rounded-2xl bg-ink p-4 text-white shadow-soft">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-white/60">Equilibrio</p>
-            <p className="font-display text-2xl font-extrabold text-lime-pop">+18%</p>
-            <p className="text-[12px] text-white/70">tras 8 semanas</p>
+            <p className="text-[11px] font-medium uppercase tracking-widest text-white/60">Protocolo TFG</p>
+            <p className="font-display text-2xl font-extrabold text-lime-pop">8 sem</p>
+            <p className="text-[12px] text-white/70">evaluación pre / post</p>
           </div>
         </motion.div>
       </div>
@@ -148,10 +139,10 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
       <div className="relative mx-auto mt-12 md:mt-16 max-w-7xl px-5 md:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card">
           {[
-            { v: "4,2 h", l: "pantalla recreativa / día (8–12 años)", s: "Muestra piloto TFG" },
-            { v: "63 %", l: "no alcanza 60 min de actividad diaria", s: "OMS recomienda 60 min" },
-            { v: "-31 %", l: "precisión en lanzamientos vs 2015", s: "Test motor basal" },
-            { v: "×2,4", l: "más pausas activas con MotriTech", s: "Grupo intervención" },
+            { v: "+4 h", l: "uso diario de pantallas en edad escolar", s: "Evidencia científica previa" },
+            { v: "60 min", l: "actividad física moderada-vigorosa diaria", s: "Recomendación OMS" },
+            { v: "TGMD-3", l: "batería de evaluación motriz validada", s: "Protocolo de medición" },
+            { v: "3 min", l: "pausa activa cada 30 min sentado", s: "Estrategia de intervención" },
           ].map((s, i) => (
             <div key={i} className={`p-6 md:p-7 ${i !== 0 ? "border-l border-stone-line" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-stone-line max-lg:[&:nth-child(3)]:border-l-0" : ""}`}>
               <p className="font-display text-3xl md:text-[34px] font-extrabold tracking-tight">{s.v}</p>
