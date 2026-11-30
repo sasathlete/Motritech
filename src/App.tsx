@@ -4,19 +4,17 @@ import Hero from "./components/Hero";
 import Research from "./components/Research";
 import Ecosystem from "./components/Ecosystem";
 import Schools from "./components/Schools";
-import OpenData from "./components/OpenData";
 import Footer from "./components/Footer";
 import ChatbotWidget from "./components/ChatbotWidget";
 import { CookieBanner, DashboardModal, DownloadModal, LegalModals, type LegalTab } from "./components/Overlays";
-import { FlaskConical, HeartPulse, Users, Database, ShieldCheck, Gamepad2, ArrowRight } from "lucide-react";
+import { FlaskConical, HeartPulse, Users, ShieldCheck, Gamepad2, ArrowRight } from "lucide-react";
 
 function Marquee() {
   const items = [
     { icon: FlaskConical, t: "Rigor científico TGMD-3" },
     { icon: HeartPulse, t: "60 min/día objetivo OMS" },
     { icon: Gamepad2, t: "Gamificación sin castigo" },
-    { icon: Users, t: "12 centros en muestra piloto" },
-    { icon: Database, t: "Open Data agregado CC BY 4.0" },
+    { icon: Users, t: "Muestra piloto escolar" },
     { icon: ShieldCheck, t: "RGPD Kids · Cero anuncios" },
   ];
   const row = [...items, ...items];
@@ -103,7 +101,6 @@ export default function App() {
           onChat={() => setChatSignal((s) => s + 1)}
         />
         <Schools />
-        <OpenData />
       </main>
       <Footer onLegal={(t) => setLegal(t)} />
 
