@@ -146,8 +146,8 @@ export default function Ecosystem({
                     {tool.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
-                  <a href="#open-data" className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-6 py-3.5 text-[14px] font-semibold transition hover:border-ink/40">
-                    Ver datos en vivo <ArrowUpRight className="h-4 w-4" />
+                  <a href="#colegios" className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-6 py-3.5 text-[14px] font-semibold transition hover:border-ink/40">
+                    Sumar mi centro <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
               </div>
