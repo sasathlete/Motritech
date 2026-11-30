@@ -1,33 +1,8 @@
-import { Activity, ArrowUp, ArrowUpRight, GraduationCap, ShieldCheck, Mail } from "lucide-react";
+import { Activity, ArrowUp, GraduationCap, ShieldCheck } from "lucide-react";
 
 export default function Footer({ onLegal }: { onLegal: (tab: "aviso" | "privacidad" | "cookies") => void }) {
   return (
     <footer className="relative" aria-label="Pie de página">
-      {/* priority CTA */}
-      <div className="mx-auto max-w-7xl px-5 md:px-8 pb-6">
-        <div className="relative overflow-hidden rounded-[28px] bg-moss px-7 py-10 md:p-14 text-white shadow-soft">
-          <div aria-hidden className="absolute inset-0 bg-dots-light opacity-40" />
-          <div aria-hidden className="absolute -right-20 -top-24 h-80 w-80 rounded-full opacity-25 blur-3xl" style={{ background: "#D8FF3D" }} />
-          <div className="relative flex flex-col lg:flex-row lg:items-center gap-8 lg:justify-between">
-            <div className="max-w-xl">
-              <p className="text-[12px] font-bold uppercase tracking-[0.22em] text-lime-pop">CTA prioritario · Plazas limitadas</p>
-              <h2 className="font-display mt-3 text-[clamp(1.7rem,4vw,2.7rem)] font-extrabold leading-tight">
-                Suma tu centro a la muestra y mueve a tu alumnado desde la primera semana.
-              </h2>
-              <p className="mt-3 text-white/70 leading-relaxed">Incorporación guiada en 7 días. Sin coste, sin permanencia y con informe motor incluido.</p>
-            </div>
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-              <a href="#colegios" className="group inline-flex items-center justify-center gap-2 rounded-full bg-lime-pop px-8 py-4 text-[15px] font-extrabold text-ink transition hover:brightness-105 hover:-translate-y-0.5">
-                Quiero participar <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-              <a href="mailto:hola@motritech.es" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-4 text-[14px] font-bold transition hover:bg-white/10">
-                <Mail className="h-4 w-4" /> hola@motritech.es
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div className="border-t border-stone-line bg-white">
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-12 md:py-14">
           <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
@@ -61,11 +36,10 @@ export default function Footer({ onLegal }: { onLegal: (tab: "aviso" | "privacid
             <nav aria-label="Soluciones">
               <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-muted-ink">Soluciones</p>
               <ul className="mt-4 space-y-2.5 text-[14px] font-medium">
-                <li><a href="#soluciones" className="hover:text-emerald-glow">App de retos motrices</a></li>
-                <li><a href="#soluciones" className="hover:text-emerald-glow">Extensión de pausas activas</a></li>
-                <li><a href="#soluciones" className="hover:text-emerald-glow">Tótem escolar</a></li>
+                <li><a href="#soluciones" className="hover:text-emerald-glow">Retos Interactivos Web</a></li>
+                <li><a href="#soluciones" className="hover:text-emerald-glow">Pausa Activa Inteligente</a></li>
+                <li><a href="#soluciones" className="hover:text-emerald-glow">Control de Aula Docente</a></li>
                 <li><a href="#soluciones" className="hover:text-emerald-glow">Chatbot familiar</a></li>
-                <li><a href="#open-data" className="hover:text-emerald-glow">API Open Data</a></li>
               </ul>
             </nav>
 
