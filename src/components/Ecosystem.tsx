@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Smartphone, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Download } from "lucide-react";
+import { Smartphone, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Camera, Timer } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const tools = [
@@ -11,21 +11,21 @@ const tools = [
     tag: "Gamificación en casa",
     color: "bg-ink",
     accent: "text-lime-pop",
-    desc: "Convierte el salón en un patio de juego. Retos motrices de 3–5 minutos adaptados por edad, con recompensas que desbloquean — nunca castigan.",
-    features: ["120+ retos de salto, giro, lanzamiento y equilibrio", "Modo familia: juega con padres y hermanos", "Sin anuncios ni compras. 100% RGPD-Kids"],
-    cta: "Descargar App",
+    desc: "Convierte el salón en un patio de juego. Retos motrices de 3–5 minutos evaluados por cámara en tiempo real, con recompensas que desbloquean — nunca castigan.",
+    features: ["Retos interactivos de sentadilla, salto y equilibrio con IA", "Modo web-app instalable en cualquier móvil sin tiendas externas", "Sin anuncios ni compras. 100% RGPD-Kids"],
+    cta: "Abrir retos con cámara",
     miniIcon: Gamepad2,
   },
   {
     id: "extension",
     icon: MonitorPause,
-    name: "Extensión de Navegador",
-    tag: "Pausas activas inteligentes",
+    name: "Pausa Activa Inteligente",
+    tag: "Temporizador de movimiento",
     color: "bg-moss",
     accent: "text-lime-pop",
-    desc: "Detecta el sedentarismo digital y propone pausas activas guiadas. Bloqueo amable por tiempo, nunca punitivo: el movimiento desbloquea.",
-    features: ["Bloqueo suave cada 30 min con cuenta atrás visible", "Vídeos de 3 min: estiramientos, equilibrio, respiración", "Panel familiar con tiempo activo vs. pasivo"],
-    cta: "Instalar extensión",
+    desc: "Corta el sedentarismo digital frente al ordenador o tablet con pausas activas guiadas. Bloqueo amable por tiempo: el movimiento desbloquea.",
+    features: ["Temporizador interactivo con aviso sonoro y cuenta atrás", "Al finalizar lanza un reto rápido de movilidad con cámara", "Sin necesidad de instalar complementos externos"],
+    cta: "Iniciar pausa activa",
     miniIcon: BellRing,
   },
   {
@@ -35,9 +35,9 @@ const tools = [
     tag: "El puente físico en el patio",
     color: "bg-emerald-glow",
     accent: "text-white",
-    desc: "Un punto físico en el patio donde los retos digitales se hacen reales. Escanea, juega en equipo y suma puntos para tu clase.",
-    features: ["QR + NFC: sin móvil propio, con tarjeta de clase", "Rankings por aula que fomentan cooperación", "Datos solo agregados por centro, nunca individuales"],
-    cta: "Solicitar tótem",
+    desc: "Un punto físico y panel de aula donde los retos digitales se hacen reales. Escanea, juega en equipo y registra el progreso de toda la clase.",
+    features: ["Panel Docente conectado en tiempo real con el grupo", "Evaluación objetiva por sesión y alumno en el aula", "Datos anonimizados y agregados por centro"],
+    cta: "Abrir Panel Docente",
     miniIcon: QrCode,
   },
   {
@@ -54,13 +54,21 @@ const tools = [
   },
 ];
 
-export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: string) => void; onChat: () => void }) {
+export default function Ecosystem({
+  onDownload,
+  onDashboard,
+  onChat,
+}: {
+  onDownload: (tool?: string) => void;
+  onDashboard: () => void;
+  onChat: () => void;
+}) {
   const [active, setActive] = useState(0);
   const tool = tools[active];
 
   const handleCta = () => {
     if (tool.id === "chatbot") onChat();
-    else if (tool.id === "totem") document.getElementById("colegios")?.scrollIntoView({ behavior: "smooth" });
+    else if (tool.id === "app" || tool.id === "totem") onDashboard();
     else onDownload(tool.name);
   };
 
@@ -136,7 +144,8 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <button onClick={handleCta} className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-semibold text-white transition hover:bg-moss">
-                    {tool.id === "app" || tool.id === "extension" ? <Download className="h-4 w-4" /> : null}
+                    {tool.id === "app" || tool.id === "totem" ? <Camera className="h-4 w-4 text-lime-pop" /> : null}
+                    {tool.id === "extension" ? <Timer className="h-4 w-4 text-lime-pop" /> : null}
                     {tool.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </button>
@@ -153,7 +162,7 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                 <div aria-hidden className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full opacity-25 blur-3xl" style={{ background: "#0FA47A" }} />
 
                 {tool.id === "app" && (
-                  <div className="relative w-[240px] rounded-[32px] border-[6px] border-white/15 bg-white shadow-2xl overflow-hidden">
+                  <div onClick={onDashboard} className="cursor-pointer relative w-[240px] rounded-[32px] border-[6px] border-white/15 bg-white shadow-2xl overflow-hidden transition hover:scale-105">
                     <div className="bg-ink px-4 pb-4 pt-5 text-white">
                       <p className="text-[10px] uppercase tracking-widest text-white/50">Hoy · Nivel 7</p>
                       <p className="font-display text-[17px] font-bold">¡Hora del reto! ⚡</p>
@@ -161,9 +170,9 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                     </div>
                     <div className="space-y-2 p-3">
                       {[
-                        { e: "🦘", t: "10 saltos comba", xp: "+8 XP", done: true },
-                        { e: "🌀", t: "3 giros + equilibrio", xp: "+10 XP", done: true },
-                        { e: "🎯", t: "5 lanzamientos diana", xp: "+12 XP", done: false },
+                        { e: "🦵", t: "Sentadillas controladas", xp: "+10 XP", done: true },
+                        { e: "🦩", t: "Equilibrio monopodal", xp: "+10 XP", done: true },
+                        { e: "⭐", t: "Jumping Jacks", xp: "+12 XP", done: false },
                       ].map((r) => (
                         <div key={r.t} className={`flex items-center gap-2.5 rounded-2xl border p-2.5 ${r.done ? "border-emerald-glow/30 bg-mint" : "border-stone-line bg-white"}`}>
                           <span className="text-xl">{r.e}</span>
@@ -171,41 +180,40 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                           <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${r.done ? "bg-emerald-glow text-white" : "bg-cream text-ink"}`}>{r.done ? "✓" : r.xp}</span>
                         </div>
                       ))}
-                      <div className="rounded-2xl bg-ink p-3 text-center text-[12px] font-bold text-lime-pop">Jugar reto final →</div>
+                      <div className="rounded-2xl bg-ink p-3 text-center text-[12px] font-bold text-lime-pop">Abrir cámara ahora →</div>
                     </div>
                   </div>
                 )}
 
                 {tool.id === "extension" && (
-                  <div className="relative w-full max-w-[380px] overflow-hidden rounded-2xl bg-white shadow-2xl">
+                  <div onClick={() => onDownload(tool.name)} className="cursor-pointer relative w-full max-w-[380px] overflow-hidden rounded-2xl bg-white shadow-2xl transition hover:scale-[1.02]">
                     <div className="flex items-center gap-1.5 border-b border-stone-line bg-cream/60 px-4 py-2.5">
                       <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
-                      <span className="ml-3 flex-1 rounded-full bg-white px-3 py-1 text-[11px] text-muted-ink">motritech.app/pausa-activa</span>
+                      <span className="ml-3 flex-1 rounded-full bg-white px-3 py-1 text-[11px] text-muted-ink">motritech.vercel.app/pausa-activa</span>
                     </div>
                     <div className="p-6 text-center">
                       <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-mint text-3xl">🧘</span>
-                      <p className="font-display mt-3 text-lg font-extrabold">Llevas 30 min quieto</p>
-                      <p className="mt-1 text-[13px] text-muted-ink">Tu cuerpo pide moverse. 3 minutos y sigues.</p>
+                      <p className="font-display mt-3 text-lg font-extrabold">Pausa activa lista</p>
+                      <p className="mt-1 text-[13px] text-muted-ink">Activa el temporizador y muévete al sonar.</p>
                       <div className="mx-auto mt-4 grid h-24 w-24 place-items-center rounded-full border-[6px] border-mint">
-                        <span className="font-display text-2xl font-extrabold">2:47</span>
+                        <span className="font-display text-2xl font-extrabold">3:00</span>
                       </div>
-                      <div className="mt-4 grid grid-cols-2 gap-2">
-                        <span className="rounded-xl bg-ink py-2.5 text-[12.5px] font-bold text-lime-pop">Empezar ▶</span>
-                        <span className="rounded-xl border border-stone-line py-2.5 text-[12.5px] font-bold">Posponer</span>
+                      <div className="mt-4">
+                        <span className="block rounded-xl bg-ink py-2.5 text-[12.5px] font-bold text-lime-pop">Abrir temporizador ▶</span>
                       </div>
                     </div>
                   </div>
                 )}
 
                 {tool.id === "totem" && (
-                  <div className="relative flex items-center gap-5">
+                  <div onClick={onDashboard} className="cursor-pointer relative flex items-center gap-5 transition hover:scale-105">
                     <div className="w-[170px] overflow-hidden rounded-[24px] border-[5px] border-white/20 bg-gradient-to-b from-moss to-ink p-4 text-center text-white shadow-2xl">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-lime-pop">CEIP · Patio norte</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-lime-pop">CEIP · Panel Aula</p>
                       <div className="mx-auto mt-3 grid h-28 w-28 place-items-center rounded-2xl bg-white p-2">
                         <QrCode className="h-20 w-20 text-ink" />
                       </div>
-                      <p className="font-display mt-3 text-[14px] font-bold leading-tight">Escanea y juega con tu clase</p>
-                      <p className="mt-1 text-[11px] text-white/60">4ºB va ganando 🏆</p>
+                      <p className="font-display mt-3 text-[14px] font-bold leading-tight">Ver resultados del grupo</p>
+                      <p className="mt-1 text-[11px] text-white/60">Acceso docente 🏆</p>
                     </div>
                     <div className="hidden sm:block space-y-2">
                       {["4ºB · 1.240 pts", "4ºA · 1.180 pts", "3ºC · 960 pts"].map((r, i) => (
@@ -216,7 +224,7 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                 )}
 
                 {tool.id === "chatbot" && (
-                  <div className="relative w-full max-w-[340px] overflow-hidden rounded-[24px] bg-white shadow-2xl">
+                  <div onClick={onChat} className="cursor-pointer relative w-full max-w-[340px] overflow-hidden rounded-[24px] bg-white shadow-2xl transition hover:scale-105">
                     <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
                       <span className="grid h-9 w-9 place-items-center rounded-full bg-lime-pop text-lg">🤖</span>
                       <div><p className="text-[13px] font-bold">Motri · Asistente familiar</p><p className="flex items-center gap-1 text-[11px] text-white/60"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> en línea</p></div>
@@ -224,16 +232,12 @@ export default function Ecosystem({ onDownload, onChat }: { onDownload: (tool?: 
                     <div className="space-y-2.5 p-4 text-[13px]">
                       <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">¡Hola! 👋 Hoy toca <strong>equilibrio</strong>. ¿Probamos el reto de la cigüeña? 🦩</p>
                       <p className="ml-auto max-w-[75%] rounded-2xl rounded-tr-md bg-ink px-3.5 py-2.5 text-white">¡Sí! ¿Cuánto tiempo?</p>
-                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">30 segundos por pierna, 3 rondas. Te guío yo ⏱️</p>
-                      <div className="flex gap-2 pt-1">
-                        <span className="flex-1 rounded-full border border-stone-line px-4 py-2.5 text-[12px] text-muted-ink">Escribe un mensaje…</span>
-                        <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-glow text-white">↑</span>
-                      </div>
+                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">30 segundos por pierna, 3 rondas. Pulsa aquí para abrirme ⏱️</p>
                     </div>
                   </div>
                 )}
 
-                <p className="absolute bottom-4 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">Vista previa interactiva · Demo</p>
+                <p className="absolute bottom-4 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">Haz clic para abrir herramienta</p>
               </div>
             </motion.div>
           </AnimatePresence>
