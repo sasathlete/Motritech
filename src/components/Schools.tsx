@@ -88,18 +88,19 @@ export default function Schools() {
               ))}
             </div>
 
-            <figure className="mt-6 rounded-3xl bg-ink p-6 md:p-7 text-white shadow-soft">
-              <blockquote className="text-[15px] leading-relaxed text-white/90">
-                “El recreo ha cambiado. Ahora piden el reto del día antes que el móvil. Y tenemos datos para demostrarlo.”
-              </blockquote>
-              <figcaption className="mt-4 flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-lime-pop text-[13px] font-extrabold text-ink">MR</span>
+            <div className="mt-6 rounded-3xl bg-ink p-6 md:p-7 text-white shadow-soft">
+              <p className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-lime-pop">Compromiso académico · TFG</p>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-white/90">
+                “El objetivo no es prohibir las pantallas, sino convertir la tecnología en una aliada para evaluar y estimular la motricidad real del alumnado.”
+              </p>
+              <div className="mt-4 flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-lime-pop text-[13px] font-extrabold text-ink">MT</span>
                 <span>
-                  <span className="block text-[13.5px] font-bold">Marta R. · Jefa de estudios</span>
-                  <span className="block text-[12px] text-white/60">CEIP participante · Muestra piloto 2025–26</span>
+                  <span className="block text-[13.5px] font-bold">Equipo investigador · 4º CCAFD</span>
+                  <span className="block text-[12px] text-white/60">Proyecto académico sin ánimo de lucro · 2026</span>
                 </span>
-              </figcaption>
-            </figure>
+              </div>
+            </div>
           </div>
 
           {/* right: form */}
@@ -138,9 +139,9 @@ export default function Schools() {
                     <div className="mx-auto mt-6 max-w-sm rounded-2xl bg-cream/70 p-4 text-left text-[13px]">
                       <p className="font-bold">Qué ocurre ahora:</p>
                       <ol className="mt-2 space-y-1.5 text-muted-ink">
-                        <li>1. Revisamos disponibilidad de tótems y grupos en tu zona.</li>
+                        <li>1. Revisamos disponibilidad de grupos en tu zona.</li>
                         <li>2. Enviamos dossier + consentimientos RGPD para familias.</li>
-                        <li>3. Agendamos formación de 30 min con tu equipo.</li>
+                        <li>3. Agendamos presentación de 30 min con tu equipo.</li>
                       </ol>
                     </div>
                     <button onClick={() => { setStatus("idle"); setForm({ nombre: "", email: "", centro: "", ciudad: "", alumnos: "100-300", mensaje: "" }); setConsent(false); }} className="mt-6 text-[13.5px] font-semibold text-emerald-glow underline underline-offset-4">
@@ -158,7 +159,7 @@ export default function Schools() {
                       </div>
                       <div>
                         <label htmlFor="f-email" className="mb-1.5 block text-[13px] font-bold">Email de contacto *</label>
-                        <input id="f-email" type="email" value={form.email} onChange={set("email")} placeholder="hola@colegio.es" autoComplete="email"
+                        <input id="f-email" type="email" value={form.email} onChange={set("email")} placeholder="contacto@colegio.es" autoComplete="email"
                           className={cn("w-full rounded-xl border bg-paper px-4 py-3 text-[14px] outline-none transition placeholder:text-ink/30 focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20", errors.email ? "border-red-400" : "border-stone-line")} />
                         {errors.email && <p className="mt-1 text-[12px] text-red-600">{errors.email}</p>}
                       </div>
@@ -173,7 +174,7 @@ export default function Schools() {
                       </div>
                       <div>
                         <label htmlFor="f-ciudad" className="mb-1.5 block text-[13px] font-bold">Ciudad</label>
-                        <input id="f-ciudad" value={form.ciudad} onChange={set("ciudad")} placeholder="Ej. Valencia" autoComplete="address-level2"
+                        <input id="f-ciudad" value={form.ciudad} onChange={set("ciudad")} placeholder="Ej. Madrid" autoComplete="address-level2"
                           className="w-full rounded-xl border bg-paper px-4 py-3 text-[14px] outline-none transition placeholder:text-ink/30 focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20 border-stone-line" />
                       </div>
                     </div>
@@ -192,54 +193,4 @@ export default function Schools() {
 
                     <div>
                       <label htmlFor="f-msg" className="mb-1.5 block text-[13px] font-bold">Cuéntanos tu interés <span className="font-medium text-muted-ink">(opcional)</span></label>
-                      <textarea id="f-msg" rows={3} value={form.mensaje} onChange={set("mensaje")} placeholder="Ej. Queremos reducir el sedentarismo en recreos y medir el progreso motor…"
-                        className="w-full resize-none rounded-xl border border-stone-line bg-paper px-4 py-3 text-[14px] outline-none transition placeholder:text-ink/30 focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
-                    </div>
-
-                    <div className="space-y-3 rounded-2xl bg-cream/60 p-4">
-                      <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug">
-                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
-                        <span>
-                          He leído y acepto el tratamiento de mis datos para gestionar mi participación en el estudio. <strong>*</strong>
-                          <span className="block text-muted-ink">Datos de contacto del adulto solicitante. Nunca pedimos datos directos de menores en este formulario.</span>
-                        </span>
-                      </label>
-                      <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-snug">
-                        <input type="checkbox" checked={info} onChange={(e) => setInfo(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0FA47A]" />
-                        <span>Quiero recibir avances del estudio y recursos de motricidad. <span className="text-muted-ink">(opcional, baja en 1 clic)</span></span>
-                      </label>
-                      {errors.consent && <p className="text-[12px] font-semibold text-red-600">{errors.consent}</p>}
-                    </div>
-
-                    {submitError && (
-                      <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-[12.5px] font-medium text-red-700">
-                        {submitError}
-                      </p>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={status === "sending"}
-                      className="group flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-[15px] font-bold text-white transition hover:bg-moss disabled:opacity-70"
-                    >
-                      {status === "sending" ? (<><Loader2 className="h-5 w-5 animate-spin" /> Guardando solicitud…</>) : (<>Solicitar participación <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" /></>)}
-                    </button>
-
-                    <p className="flex items-start gap-2 text-[12px] leading-relaxed text-muted-ink">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-glow" />
-                      Protegemos a los menores por diseño: consentimiento parental verificable, datos de menores anonimizados y agregados, y derecho de supresión en cualquier momento.
-                    </p>
-                  </motion.form>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <p className="mt-4 flex items-center justify-center gap-2 text-[12.5px] text-muted-ink">
-              <HeartHandshake className="h-4 w-4" /> ¿Dudas? Escríbenos y te enviamos el dossier del TFG sin compromiso.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+                      <textarea id="f-msg" rows={3} value={form.mensaje} onChange={set
