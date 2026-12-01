@@ -124,9 +124,7 @@ export default function Ecosystem({
               </span>
             </button>
           ))}
-        </div>
-
-        <div className="mt-6 overflow-hidden rounded-[28px] border border-ink/10 bg-paper shadow-soft">
+        </div><div className="mt-6 overflow-hidden rounded-[28px] border border-ink/10 bg-paper shadow-soft">
           <AnimatePresence mode="wait">
             <motion.div
               key={tool.id}
@@ -224,4 +222,48 @@ export default function Ecosystem({
                       <p className="mt-1 text-[11px] text-white/60">Acceso docente 🏆</p>
                     </div>
                     <div className="hidden sm:block space-y-2">
-                      {["CANTOS-4B · 20 alumnos", "CAN
+                      {["CANTOS-4B · 20 alumnos", "CANTERAS-3A · 23 alumnos", "Datos aislados por clase"].map((r, i) => (
+                        <div key={r} className={`rounded-xl px-4 py-2.5 text-[12.5px] font-bold ${i === 0 ? "bg-lime-pop text-ink" : "bg-white/10 text-white"}`}>{r}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tool.id === "chatbot" && (
+                  <div onClick={onChat} className="cursor-pointer relative w-full max-w-[340px] overflow-hidden rounded-[24px] bg-white shadow-2xl transition hover:scale-105">
+                    <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-lime-pop text-lg">🤖</span>
+                      <div><p className="text-[13px] font-bold">Motri · Asistente familiar</p><p className="flex items-center gap-1 text-[11px] text-white/60"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> en línea</p></div>
+                    </div>
+                    <div className="space-y-2.5 p-4 text-[13px]">
+                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">¡Hola! 👋 Hoy toca <strong>equilibrio</strong>. ¿Probamos el reto de la cigüeña? 🦩</p>
+                      <p className="ml-auto max-w-[75%] rounded-2xl rounded-tr-md bg-ink px-3.5 py-2.5 text-white">¡Sí! ¿Cuánto tiempo?</p>
+                      <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-cream px-3.5 py-2.5">30 segundos por pierna, 3 rondas. Pulsa aquí para abrirme ⏱️</p>
+                    </div>
+                  </div>
+                )}
+
+                {tool.id === "tutorial" && (
+                  <div className="relative w-[240px] overflow-hidden rounded-[32px] border-[6px] border-white/20 bg-black shadow-2xl">
+                    <video
+                      src="/tutorial-motritech.mp4.mp4"
+                      poster="/hero-motritech.jpg.jpeg"
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="aspect-[9/16] w-full object-cover"
+                    />
+                  </div>
+                )}
+
+                <p className="absolute bottom-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">
+                  {tool.id === "tutorial" ? "Pulsa Play para ver el tutorial" : "Haz clic para abrir herramienta"}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
