@@ -493,7 +493,75 @@ export function CookieBanner({ onOpenLegal }: { onOpenLegal: () => void }) {
                 </div>
               ) : !userId || !perfil ? (
                 <div>
-                  <div className="mb-5 rounded-2xl border border-emerald-glow/30 bg-mint/60 p-4) : perfil.rol === "alumno" && !isSuperAdmin ? (
+                  <div className="mb-5 rounded-2xl border border-emerald-glow/30 bg-mint/60 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[13px] font-extrabold text-ink">¿Solo quieres probar la cámara IA?</p>
+                        <p className="text-[12px] text-muted-ink">Lanza un reto demo de 15 segundos sin registrarte.</p>
+                      </div>
+                      <button type="button" onClick={() => setDemoPickerOpen(true)} className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-bold text-lime-pop transition hover:bg-moss">
+                        <Camera className="h-3.5 w-3.5" /> Demo rápida
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mb-5 grid grid-cols-2 rounded-full bg-cream p-1">
+                    <button type="button" onClick={() => { setAuthMode("login"); setAuthError(""); }} className={cn("flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition", authMode === "login" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink")}>
+                      <LogIn className="h-3.5 w-3.5" /> Entrar
+                    </button>
+                    <button type="button" onClick={() => { setAuthMode("register"); setAuthError(""); }} className={cn("flex items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-bold transition", authMode === "register" ? "bg-ink text-white shadow" : "text-muted-ink hover:text-ink")}>
+                      <UserPlus className="h-3.5 w-3.5" /> Crear cuenta
+                    </button>
+                  </div>
+                  <form onSubmit={handleAuth} className="space-y-3.5">
+                    {authMode === "register" && (
+                      <>
+                        <div>
+                          <label className="mb-1.5 block text-[13px] font-bold">¿Cuál es tu perfil?</label>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button type="button" onClick={() => setRol("alumno")} className={cn("flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition", rol === "alumno" ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30" : "border-stone-line bg-paper text-muted-ink hover:border-ink/30")}>
+                              <GraduationCap className="h-5 w-5 text-emerald-glow" />
+                              <span className="text-[13px] font-extrabold">Soy Alumno/a</span>
+                              <span className="text-[11px] opacity-75">Me uno con el código de mi clase</span>
+                            </button>
+                            <button type="button" onClick={() => setRol("profesor")} className={cn("flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition", rol === "profesor" ? "border-ink bg-mint text-ink ring-2 ring-emerald-glow/30" : "border-stone-line bg-paper text-muted-ink hover:border-ink/30")}>
+                              <Users className="h-5 w-5 text-moss" />
+                              <span className="text-[13px] font-extrabold">Soy Profesor/a</span>
+                              <span className="text-[11px] opacity-75">Gestiono los alumnos de mi aula</span>
+                            </button>
+                          </div>
+                        </div>
+                        <div>
+                          <label htmlFor="mt-name" className="mb-1 block text-[13px] font-bold">Nombre y apellidos (o alias)</label>
+                          <input id="mt-name" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Lucía García" className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                        </div>
+                        {rol === "profesor" && (
+                          <div>
+                            <label htmlFor="mt-school" className="mb-1 block text-[13px] font-bold">Centro educativo *</label>
+                            <input id="mt-school" type="text" value={colegioInput} onChange={(e) => setColegioInput(e.target.value)} placeholder="Ej. CEIP Cantos Altos" className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                          </div>
+                        )}
+                        <div>
+                          <label htmlFor="mt-class-code" className="mb-1 block text-[13px] font-bold">{rol === "profesor" ? "Crea un Código de Clase *" : "Código de Clase de tu profesor/a *"}</label>
+                          <input id="mt-class-code" type="text" value={codigoClaseInput} onChange={(e) => setCodigoClaseInput(e.target.value.toUpperCase())} placeholder="Ej. CANTOS-4B" className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 font-mono text-[14px] uppercase outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                        </div>
+                      </>
+                    )}
+                    <div>
+                      <label htmlFor="mt-email" className="mb-1 block text-[13px] font-bold">Correo electrónico</label>
+                      <input id="mt-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.es" className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                    </div>
+                    <div>
+                      <label htmlFor="mt-pass" className="mb-1 block text-[13px] font-bold">Contraseña (mínimo 6 caracteres)</label>
+                      <input id="mt-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••" className="w-full rounded-xl border border-stone-line bg-paper px-4 py-2.5 text-[14px] outline-none focus:border-emerald-glow focus:ring-2 focus:ring-emerald-glow/20" />
+                    </div>
+                    {authError && <p className="rounded-xl bg-red-50 p-3 text-[12.5px] font-medium text-red-700 border border-red-200">{authError}</p>}
+                    {authInfo && <p className="rounded-xl bg-mint p-3 text-[12.5px] font-medium text-moss">{authInfo}</p>}
+                    <button disabled={authLoading} className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-[14px] font-bold text-white hover:bg-moss disabled:opacity-60">
+                      {authLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4 text-lime-pop" />}
+                      {authMode === "login" ? "Entrar" : "Registrarme y entrar"}
+                    </button>
+                  </form>
+                </div>) : perfil.rol === "alumno" && !isSuperAdmin ? (
                 <div className="space-y-5">
                   {!perfil.codigo_clase ? (
                     <form onSubmit={handleSaveClassSettings} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-4">
