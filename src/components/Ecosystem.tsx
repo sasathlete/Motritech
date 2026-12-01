@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MonitorPlay, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Camera, Timer } from "lucide-react";
+import { MonitorPlay, MonitorPause, ScanLine, Bot, Check, ArrowRight, ArrowUpRight, Gamepad2, BellRing, QrCode, MessageCircleHeart, Camera, Timer, Film } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const tools = [
@@ -52,6 +52,18 @@ const tools = [
     cta: "Probar chatbot",
     miniIcon: MessageCircleHeart,
   },
+  {
+    id: "tutorial",
+    icon: Film,
+    name: "Guía en Vídeo (25s)",
+    tag: "Cómo funciona paso a paso",
+    color: "bg-ink",
+    accent: "text-lime-pop",
+    desc: "Mira en menos de medio minuto cómo registrarte con tu código de clase, colocar la cámara a 2 metros y superar los retos motrices con IA.",
+    features: ["Paso 1: Elige perfil Alumno/Profesor o Modo Demo", "Paso 2: Coloca el dispositivo a 2m viendo tu cuerpo entero", "Paso 3: Suma puntos sin grabar ni almacenar vídeo"],
+    cta: "Probar retos ahora",
+    miniIcon: Film,
+  },
 ];
 
 export default function Ecosystem({
@@ -68,7 +80,7 @@ export default function Ecosystem({
 
   const handleCta = () => {
     if (tool.id === "chatbot") onChat();
-    else if (tool.id === "app" || tool.id === "totem") onDashboard();
+    else if (tool.id === "app" || tool.id === "totem" || tool.id === "tutorial") onDashboard();
     else onDownload(tool.name);
   };
 
@@ -87,11 +99,11 @@ export default function Ecosystem({
             <p className="mt-4 text-muted-ink leading-relaxed">Cada herramienta ataca el mismo problema desde un ángulo distinto: casa, pantalla, aula y familia. Todo integrado directamente en la web.</p>
           </div>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-ink">
-            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas · 100% web sin descargas
+            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas + vídeo guía · 100% web
           </div>
         </div>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Herramientas MotriTech">
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="tablist" aria-label="Herramientas MotriTech">
           {tools.map((t, i) => (
             <button
               key={t.id}
@@ -99,16 +111,16 @@ export default function Ecosystem({
               aria-selected={active === i}
               onClick={() => setActive(i)}
               className={cn(
-                "group flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300",
+                "group flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-300",
                 active === i ? "border-ink bg-ink text-white shadow-soft -translate-y-1" : "border-stone-line bg-paper hover:border-ink/30 hover:bg-cream"
               )}
             >
-              <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors", active === i ? t.color + " " + t.accent : "bg-white border border-stone-line text-ink")}>
-                <t.icon className="h-6 w-6" strokeWidth={2} />
+              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors", active === i ? t.color + " " + t.accent : "bg-white border border-stone-line text-ink")}>
+                <t.icon className="h-5 w-5" strokeWidth={2} />
               </span>
               <span>
-                <span className="block text-[14.5px] font-bold leading-tight">{t.name}</span>
-                <span className={cn("mt-0.5 block text-[12px] font-medium", active === i ? "text-white/60" : "text-muted-ink")}>{t.tag}</span>
+                <span className="block text-[14px] font-bold leading-tight">{t.name}</span>
+                <span className={cn("mt-0.5 block text-[11.5px] font-medium", active === i ? "text-white/60" : "text-muted-ink")}>{t.tag}</span>
               </span>
             </button>
           ))}
@@ -141,7 +153,7 @@ export default function Ecosystem({
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <button onClick={handleCta} className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-semibold text-white transition hover:bg-moss">
-                    {tool.id === "app" || tool.id === "totem" ? <Camera className="h-4 w-4 text-lime-pop" /> : null}
+                    {tool.id === "app" || tool.id === "totem" || tool.id === "tutorial" ? <Camera className="h-4 w-4 text-lime-pop" /> : null}
                     {tool.id === "extension" ? <Timer className="h-4 w-4 text-lime-pop" /> : null}
                     {tool.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -233,7 +245,22 @@ export default function Ecosystem({
                   </div>
                 )}
 
-                <p className="absolute bottom-4 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">Haz clic para abrir herramienta</p>
+                {tool.id === "tutorial" && (
+                  <div className="relative w-[240px] overflow-hidden rounded-[32px] border-[6px] border-white/20 bg-black shadow-2xl">
+                    <video
+                      src="/tutorial-motritech.mp4.mp4"
+                      poster="/hero-motritech.jpg.jpeg"
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="aspect-[9/16] w-full object-cover"
+                    />
+                  </div>
+                )}
+
+                <p className="absolute bottom-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">
+                  {tool.id === "tutorial" ? "Pulsa Play para ver el tutorial" : "Haz clic para abrir herramienta"}
+                </p>
               </div>
             </motion.div>
           </AnimatePresence>
