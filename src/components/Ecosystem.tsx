@@ -52,18 +52,6 @@ const tools = [
     cta: "Probar chatbot",
     miniIcon: MessageCircleHeart,
   },
-  {
-    id: "tutorial",
-    icon: Film,
-    name: "Guía en Vídeo (25s)",
-    tag: "Cómo funciona paso a paso",
-    color: "bg-ink",
-    accent: "text-lime-pop",
-    desc: "Mira en menos de medio minuto cómo registrarte con tu código de clase, colocar la cámara a 2 metros y superar los retos motrices con IA.",
-    features: ["Paso 1: Elige perfil Alumno/Profesor o Modo Demo", "Paso 2: Coloca el dispositivo a 2m viendo tu cuerpo entero", "Paso 3: Suma puntos sin grabar ni almacenar vídeo"],
-    cta: "Probar retos ahora",
-    miniIcon: Film,
-  },
 ];
 
 export default function Ecosystem({
@@ -80,7 +68,7 @@ export default function Ecosystem({
 
   const handleCta = () => {
     if (tool.id === "chatbot") onChat();
-    else if (tool.id === "app" || tool.id === "totem" || tool.id === "tutorial") onDashboard();
+    else if (tool.id === "app" || tool.id === "totem") onDashboard();
     else onDownload(tool.name);
   };
 
@@ -99,11 +87,67 @@ export default function Ecosystem({
             <p className="mt-4 text-muted-ink leading-relaxed">Cada herramienta ataca el mismo problema desde un ángulo distinto: casa, pantalla, aula y familia. Todo integrado directamente en la web.</p>
           </div>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-ink">
-            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas + vídeo guía · 100% web
+            <span className="h-2 w-2 rounded-full bg-emerald-glow animate-pulse" /> 4 herramientas · 100% web sin descargas
           </div>
         </div>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="tablist" aria-label="Herramientas MotriTech">
+        <div className="mt-10 overflow-hidden rounded-[28px] border border-ink/10 bg-paper p-6 md:p-10 shadow-soft">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-wider text-lime-pop">
+                <Film className="h-3.5 w-3.5" /> Guía rápida · 25 segundos
+              </span>
+              <h3 className="font-display mt-4 text-[clamp(1.4rem,2.8vw,2.1rem)] font-extrabold leading-tight">
+                Descubre cómo funciona MotriTech en menos de medio minuto
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-ink">
+                Mira cómo entrar con tu perfil o en modo demo, colocar la cámara a 2 metros de distancia y completar los retos motrices sin grabar ni almacenar imágenes.
+              </p>
+              <ul className="mt-5 space-y-2.5">
+                {[
+                  "1. Elige Alumno/Profesor con código de clase o prueba el Modo Demo",
+                  "2. Coloca el dispositivo a 2 metros viendo tu cuerpo entero",
+                  "3. Realiza el reto guiado y guarda tu puntuación al instante",
+                ].map((paso) => (
+                  <li key={paso} className="flex items-start gap-2.5 text-[14px] font-medium">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-glow/15 text-emerald-glow">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                    {paso}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6">
+                <button
+                  onClick={onDashboard}
+                  className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-semibold text-white transition hover:bg-moss"
+                >
+                  <Camera className="h-4 w-4 text-lime-pop" />
+                  Probar retos con cámara ahora
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center rounded-3xl bg-ink p-6 md:p-8">
+              <div className="w-full max-w-[230px] overflow-hidden rounded-[28px] border-[5px] border-white/20 bg-black shadow-2xl">
+                <video
+                  src="/tutorial-motritech.mp4.mp4"
+                  poster="/hero-motritech.jpg.jpeg"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="aspect-[9/16] w-full object-cover"
+                />
+              </div>
+              <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white/50">
+                Pulsa Play para ver el tutorial
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Herramientas MotriTech">
           {tools.map((t, i) => (
             <button
               key={t.id}
@@ -111,16 +155,16 @@ export default function Ecosystem({
               aria-selected={active === i}
               onClick={() => setActive(i)}
               className={cn(
-                "group flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-300",
+                "group flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300",
                 active === i ? "border-ink bg-ink text-white shadow-soft -translate-y-1" : "border-stone-line bg-paper hover:border-ink/30 hover:bg-cream"
               )}
             >
-              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors", active === i ? t.color + " " + t.accent : "bg-white border border-stone-line text-ink")}>
-                <t.icon className="h-5 w-5" strokeWidth={2} />
+              <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors", active === i ? t.color + " " + t.accent : "bg-white border border-stone-line text-ink")}>
+                <t.icon className="h-6 w-6" strokeWidth={2} />
               </span>
               <span>
-                <span className="block text-[14px] font-bold leading-tight">{t.name}</span>
-                <span className={cn("mt-0.5 block text-[11.5px] font-medium", active === i ? "text-white/60" : "text-muted-ink")}>{t.tag}</span>
+                <span className="block text-[14.5px] font-bold leading-tight">{t.name}</span>
+                <span className={cn("mt-0.5 block text-[12px] font-medium", active === i ? "text-white/60" : "text-muted-ink")}>{t.tag}</span>
               </span>
             </button>
           ))}
@@ -151,7 +195,7 @@ export default function Ecosystem({
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <button onClick={handleCta} className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[14px] font-semibold text-white transition hover:bg-moss">
-                    {tool.id === "app" || tool.id === "totem" || tool.id === "tutorial" ? <Camera className="h-4 w-4 text-lime-pop" /> : null}
+                    {tool.id === "app" || tool.id === "totem" ? <Camera className="h-4 w-4 text-lime-pop" /> : null}
                     {tool.id === "extension" ? <Timer className="h-4 w-4 text-lime-pop" /> : null}
                     {tool.cta}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -243,22 +287,7 @@ export default function Ecosystem({
                   </div>
                 )}
 
-                {tool.id === "tutorial" && (
-                  <div className="relative w-[240px] overflow-hidden rounded-[32px] border-[6px] border-white/20 bg-black shadow-2xl">
-                    <video
-                      src="/tutorial-motritech.mp4.mp4"
-                      poster="/hero-motritech.jpg.jpeg"
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="aspect-[9/16] w-full object-cover"
-                    />
-                  </div>
-                )}
-
-                <p className="absolute bottom-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">
-                  {tool.id === "tutorial" ? "Pulsa Play para ver el tutorial" : "Haz clic para abrir herramienta"}
-                </p>
+                <p className="absolute bottom-4 text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">Haz clic para abrir herramienta</p>
               </div>
             </motion.div>
           </AnimatePresence>
