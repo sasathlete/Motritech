@@ -1,4 +1,10 @@
-import { motion } from " const fadeUp="{" framer-motion"; from hidden: import number="0)" opacity: show: useState y: { } },> ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] as any } }),
+import { motion } from "framer-motion";
+import { ArrowRight, BookOpenText, Camera, ShieldCheck, FlaskConical, Sparkles, Play, Pause, Zap, HeartPulse } from "lucide-react";
+import { useState } from "react";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  show: (i: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] as any } }),
 };
 
 export default function Hero({ onDownload }: { onDownload: () => void }) {
@@ -16,7 +22,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
         <div className="max-w-2xl">
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-[12.5px] font-semibold shadow-sm">
-              <FlaskConical className="h-3.5 w-3.5 text-emerald-glow"/>
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-glow" />
               Proyecto de investigación · 4º CCAFD
             </span>
             <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-white">
@@ -45,15 +51,15 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
               onClick={onDownload}
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-ink px-7 py-4 text-[15px] font-semibold text-white shadow-soft transition-all hover:bg-moss hover:shadow-pop hover:-translate-y-0.5"
             >
-              <Camera className="h-5 w-5 text-lime-pop"/>
+              <Camera className="h-5 w-5 text-lime-pop" />
               Probar Retos con Cámara
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1"/>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <a
               href="#proyecto"
               className="inline-flex items-center justify-center gap-2.5 rounded-full border border-ink/12 bg-white px-7 py-4 text-[15px] font-semibold text-ink transition-all hover:border-ink/25 hover:bg-cream hover:-translate-y-0.5"
             >
-              <BookOpenText className="h-5 w-5 text-emerald-glow"/>
+              <BookOpenText className="h-5 w-5 text-emerald-glow" />
               Conoce el TFG
             </a>
           </motion.div><motion.div variants={fadeUp} initial="hidden" animate="show" custom={4} className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px] text-muted-ink">
@@ -66,8 +72,8 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
               <span><strong className="text-ink">Centros escolares</strong> en captación</span>
             </span>
             <span className="hidden sm:block h-4 w-px bg-ink/15" />
-            <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-glow"/> RGPD · Menores protegidos</span>
-            <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-emerald-glow"/> Visión artificial en navegador</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-emerald-glow" /> RGPD · Menores protegidos</span>
+            <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-emerald-glow" /> Visión artificial en navegador</span>
           </motion.div>
         </div>
 
@@ -91,7 +97,7 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
                   aria-label={paused ? "Reanudar" : "Pausar"}
                   className="grid h-11 w-11 place-items-center rounded-full bg-ink text-lime-pop transition hover:bg-moss"
                 >
-                  {paused ? <Play className="h-5 w-5"/> : <Pause className="h-5 w-5"/>}
+                  {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
                 </button>
                 <div>
                   <p className="text-[13px] font-bold leading-tight">De pantalla pasiva a reto activo</p>
@@ -102,14 +108,14 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
                 onClick={onDownload}
                 className="flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-[12px] font-bold text-moss transition hover:bg-lime-pop hover:text-ink"
               >
-                <Zap className="h-3.5 w-3.5"/> Probar ahora
+                <Zap className="h-3.5 w-3.5" /> Probar ahora
               </button>
             </div>
           </div>
 
           <div className="absolute -left-3 sm:-left-8 top-4 animate-float rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-card backdrop-blur">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint text-moss"><HeartPulse className="h-5 w-5"/></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint text-moss"><HeartPulse className="h-5 w-5" /></span>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">Meta diaria OMS</p>
                 <p className="font-display text-xl font-extrabold">60 <span className="text-[13px] font-semibold text-muted-ink">min/día</span></p>
