@@ -85,15 +85,14 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
           transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-[560px]"
         >
-          <div className="relative overflow-hidden rounded-[28px] border border-ink/10 bg-white shadow-soft">
+          <div className="relative overflow-hidden rounded-[28px] border border-ink/10 bg-[#F7F7F5] shadow-soft">
             <img
-              src="https://images.pexels.com/photos/5275308/pexels-photo-5275308.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200"
-              alt="Dos niñas saltando y jugando en el patio del colegio"
-              className="aspect-[4/4.4] sm:aspect-[4/3.6] w-full object-cover"
+              src="/hero-motritech.jpg.jpeg"
+              alt="De tiempo de pantalla pasivo a movimiento activo con MotriTech"
+              className="aspect-[4/3.6] w-full object-contain px-3 pt-4 pb-20"
               loading="eager"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl bg-white/92 p-3 pl-4 shadow-card backdrop-blur-xl" style={{ background: "rgba(255,255,255,0.94)" }}>
+            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white/95 p-3 pl-4 shadow-card backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setPaused(!paused)}
@@ -103,55 +102,12 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
                   {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
                 </button>
                 <div>
-                  <p className="text-[13px] font-bold leading-tight">Pausa activa · 3 min</p>
-                  <p className="text-[12px] text-muted-ink">{paused ? "En pausa — respira" : "Saltos + equilibrio en curso…"}</p>
+                  <p className="text-[13px] font-bold leading-tight">De pantalla pasiva a reto activo</p>
+                  <p className="text-[12px] text-muted-ink">{paused ? "En pausa — respira" : "Apoya el dispositivo y muévete ⚡"}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-[12px] font-bold text-moss">
-                <Zap className="h-3.5 w-3.5" /> Reto activo
-              </div>
-            </div>
-          </div>
-
-          <div className="absolute -left-3 sm:-left-8 top-6 animate-float rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-card backdrop-blur">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint text-moss"><HeartPulse className="h-5 w-5" /></span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">Meta diaria OMS</p>
-                <p className="font-display text-xl font-extrabold">60 <span className="text-[13px] font-semibold text-muted-ink">min/día</span></p>
-              </div>
-            </div>
-            <div className="mt-2.5 flex gap-1">
-              {[38, 52, 44, 68, 58, 78, 92].map((h, i) => (
-                <span key={i} className={`w-5 rounded-full ${i === 6 ? "bg-emerald-glow" : "bg-mint-deep"}`} style={{ height: `${h * 0.45}px` }} />
-              ))}
-            </div>
-          </div>
-
-          <div className="absolute -right-2 sm:-right-6 bottom-24 animate-float-delayed rounded-2xl bg-ink p-4 text-white shadow-soft">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-white/60">Protocolo TFG</p>
-            <p className="font-display text-2xl font-extrabold text-lime-pop">8 sem</p>
-            <p className="text-[12px] text-white/70">evaluación pre / post</p>
-          </div>
-        </motion.div>
-      </div>
-
-      <div className="relative mx-auto mt-12 md:mt-16 max-w-7xl px-5 md:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card">
-          {[
-            { v: "+4 h", l: "uso diario de pantallas en edad escolar", s: "Evidencia científica previa" },
-            { v: "60 min", l: "actividad física moderada-vigorosa diaria", s: "Recomendación OMS" },
-            { v: "TGMD-3", l: "batería de evaluación motriz validada", s: "Protocolo de medición" },
-            { v: "3 min", l: "pausa activa cada 30 min sentado", s: "Estrategia de intervención" },
-          ].map((s, i) => (
-            <div key={i} className={`p-6 md:p-7 ${i !== 0 ? "border-l border-stone-line" : ""} ${i >= 2 ? "max-lg:border-t max-lg:border-stone-line max-lg:[&:nth-child(3)]:border-l-0" : ""}`}>
-              <p className="font-display text-3xl md:text-[34px] font-extrabold tracking-tight">{s.v}</p>
-              <p className="mt-1.5 text-[13.5px] leading-snug font-medium">{s.l}</p>
-              <p className="mt-1 text-[11.5px] uppercase tracking-wider text-muted-ink">{s.s}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+              <button
+                onClick={onDownload}
+                className="flex items-center gap-1.5 rounded-full bg-mint px-3 py-1.5 text-[12px] font-bold text-moss transition hover:bg-lime-pop hover:text-ink"
+              >
+                <Zap className="h-3.5
