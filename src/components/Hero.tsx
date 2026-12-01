@@ -42,9 +42,15 @@ export default function Hero({ onDownload }: { onDownload: () => void }) {
             y desarrollo motriz para los más jóvenes.
           </motion.h1>
 
-          <motion.p variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-6 max-w-xl text-[16.5px] md:text-lg leading-relaxed text-muted-ink">
-            Proyecto de investigación de 4º de Ciencias de la Actividad Física y del Deporte sobre el impacto de la tecnología en la <strong className="font-semibold text-ink">motricidad infantil</strong>. Ciencia, evaluación con cámara y juego activo para el aula y el hogar.
-          </motion.p>
+          <motion.div variants={fadeUp} initial="hidden" animate="show" custom={2} className="mt-6 max-w-xl space-y-3">
+            <p className="text-[17px] md:text-[18.5px] font-medium leading-relaxed text-ink">
+              Ciencia, evaluación con cámara y juego activo para el aula y el hogar.{" "}
+              <span className="font-normal">Los niños realizan juegos motrices; los padres y profesores revisan su progreso.</span>
+            </p>
+            <p className="border-l-2 border-emerald-glow/40 pl-3.5 text-[14px] md:text-[15px] leading-relaxed text-muted-ink">
+              Proyecto de investigación de 4º de Ciencias de la Actividad Física y del Deporte sobre el impacto de la tecnología en la motricidad infantil.
+            </p>
+          </motion.div>
 
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mt-8 flex flex-col sm:flex-row gap-3">
             <button
