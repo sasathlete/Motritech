@@ -51,14 +51,14 @@ function PhotoBand() {
         <div className="grid gap-4">
           <figure className="group relative overflow-hidden rounded-[28px] border border-ink/10 shadow-card">
             <img
-              src="https://images.pexels.com/photos/8430351/pexels-photo-8430351.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
-              alt="Niños saltando en pabellón deportivo"
+              src="/fuerza-motritech.jpg"
+              alt="Niño sonriendo mientras levanta dos mancuernas pequeñas"
               loading="lazy"
-              className="aspect-[16/9] md:aspect-auto md:h-[218px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="aspect-[16/9] md:aspect-auto md:h-[218px] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
             <figcaption className="absolute bottom-0 p-5 text-white">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-lime-pop">Salto · Potencia</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-lime-pop">Fuerza · Coordinación</p>
               <p className="font-display text-lg font-bold">Jugar es entrenar sin darse cuenta</p>
             </figcaption>
           </figure>
